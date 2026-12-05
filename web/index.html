@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:4px}
 #terr{display:flex;height:7px;width:100%;background:var(--slate)}
 #terr div{height:100%;transition:width .4s}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);background:var(--panel);border:1px solid #1d2a44;padding:6px 14px;border-radius:10px;font-weight:600;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;max-width:calc(100vw - 32px);width:max-content;text-align:center;text-wrap:balance}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);background:var(--panel);border:1px solid #1d2a44;padding:6px 14px;border-radius:10px;font-weight:600;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:7;max-width:calc(100vw - 32px);width:max-content;text-align:center;text-wrap:balance}
 #radial{position:fixed;left:0;top:0;width:0;height:0;z-index:7;display:none}
 #radial .rb{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--panel);border:2px solid var(--c,#00F0FF);color:#fff;font:700 13px/1 Rajdhani,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 14px -4px var(--c)}
 #radial .rb svg{width:20px;height:20px}
@@ -60,6 +60,18 @@ body.frozen #pauseBtn{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 
 #frost{position:fixed;inset:0;pointer-events:none;z-index:4;display:none;box-shadow:inset 0 0 0 2px #00F0FF66,inset 0 0 70px #00F0FF26}
 #frostTag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 38px);z-index:5;display:none;pointer-events:none;background:var(--panel);border:1px solid #00F0FF77;color:var(--cyan);border-radius:10px;padding:4px 12px;font:800 12px Orbitron,sans-serif;letter-spacing:.06em;white-space:nowrap}
 body.frozen #frost,body.frozen #frostTag{display:block}
+/* tutorial coach card (first game) */
+#coach{position:fixed;left:12px;right:68px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:6;display:none;background:var(--panel);border:1px solid var(--pc,#00F0FF);border-radius:14px;padding:10px 12px;box-shadow:0 0 20px -8px var(--pc,#00F0FF);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:15px;line-height:1.35;animation:coachIn .35s ease}
+#coach.show{display:block}
+#coach.top{top:calc(env(safe-area-inset-top) + 92px);bottom:auto;right:12px}
+body.inmenu #coach{display:none}
+#coach .k{font:800 11px Orbitron,sans-serif;color:var(--pc,#00F0FF);letter-spacing:.08em;margin-bottom:3px}
+#coach b{color:#fff}
+#coach .row{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+#coach button{height:32px;border-radius:9px;border:1px solid #1d2a44;background:#0a1222;color:var(--ink);font:700 14px Rajdhani,sans-serif;padding:0 12px}
+#coach button.ok{background:var(--pc,#00F0FF);color:#05070E;border:0}
+@keyframes coachIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#tutBtn{height:40px;font-size:15px;width:100%;margin-top:10px}
 body.inmenu #frost,body.inmenu #frostTag{display:none}
 .card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
 h1{font:400 clamp(46px,15vw,64px)/1.05 Monoton,Orbitron,sans-serif;margin:0;text-align:center;letter-spacing:.06em;color:#fff;text-shadow:0 0 6px var(--pc,#00F0FF),0 0 18px var(--pc,#00F0FF),0 0 42px var(--pc,#00F0FF);animation:flick 6s infinite}
@@ -133,6 +145,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit board"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
 <div id="toast"></div>
 <div id="frost"></div><div id="frostTag">FROZEN · PLAN YOUR MOVES</div>
+<div id="coach" role="status" aria-live="polite"></div>
 <div id="radial"></div>
 
 <div class="ov" id="menu"><div class="card">
@@ -158,6 +171,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
       <div><div class="lbl">Map layout</div><div class="seg" id="segM"><button data-v="sym" class="on">Symmetric</button><button data-v="rand">Random</button></div></div>
       <div><div class="lbl">Goal</div><div class="seg" id="segG"><button data-v="bases" class="on">Bases</button><button data-v="field">Field</button></div></div>
     </div>
+    <button class="sec" id="tutBtn">Replay the tutorial next game</button>
   </div></details>
 </div></div>
 
@@ -333,7 +347,7 @@ function newGame(P,diff,allAI,seed,size='M',sym='sym',goal='bases'){
     m.nbrs[p].forEach((v,k)=>{const n=nodes[v];n.owner=p;n.type=k===0?'E':'D';});
   }
   G={P,diff,seed,size,sym,goal,sp:m.sp,D:DIFF[diff],nodes,adj:m.adj,players,arrows:[],time:0,speed:1,paused:false,over:false,
-     human:allAI?-1:0,threats:[],fx:[],net:null};
+     human:allAI?-1:0,threats:[],fx:[],net:null,tut:-1,didInspect:false};
   computeNet();
 }
 
@@ -647,7 +661,7 @@ function aiTarget(p){
     let best=null,bs=0,kind='atk';
     for(const t of nodes){
       if(t.owner===p)continue;
-      if(t.owner>=0&&G.time<D.peace)continue;
+      if(t.owner>=0&&(G.time<D.peace||(G.tut>=0&&t.owner===G.human)))continue; // grace period / tutorial
       const path=beamPath(p,b.id,t.id,false);if(!path)continue;
       const pow=b.power+(D.combine?ownPowOn(p,t,b.id):0);
       const net=pow-defenseOf(t,p);
@@ -676,7 +690,7 @@ function aiTarget(p){
     // siege (Grandmaster): nothing to take alone → start a joint attack that all bases together can win
     if(!best&&D.siege){
       for(const t of nodes){
-        if(t.owner===p||(t.owner>=0&&G.time<D.peace)||!beamPath(p,b.id,t.id,false))continue;
+        if(t.owner===p||(t.owner>=0&&(G.time<D.peace||(G.tut>=0&&t.owner===G.human)))||!beamPath(p,b.id,t.id,false))continue;
         let all=0;for(const m of nodes)if(m.owner===p&&m.type==='M'&&!m.iso&&beamPath(p,m.id,t.id,false))all+=m.power;
         if(all-defenseOf(t,p)<=0)continue;
         const s=valueOf(t)+(cur&&cur.target===t.id?10:0);
@@ -809,6 +823,8 @@ function render(){
     ctx.beginPath();ctx.arc(CX+cam.x+f.x*BS*cam.z,CY+cam.y+f.y*BS*cam.z,r*(1+k*2.2),0,Math.PI*2);ctx.stroke();
   }
   G.fx=G.fx.filter(f=>f.t<0.6);ctx.globalAlpha=1;
+  if(inspect){if(performance.now()<inspect.until)drawInspect(r);else inspect=null;}
+  if(G.tut>=0)drawTutHighlight(r);
   if(drag&&drag.moved)drawDrag(r);
   drawThreats(r);
 }
@@ -959,6 +975,77 @@ function drawDrag(r){
     ring(n,r,ok?'#39FF14':'#FF3355',ok?'+ REINFORCE '+b.power:'✕');
   }
 }
+// Long-press reach map: everything the base can hit within RANGE steps, with the time it
+// would take at the current speed (green) or ✕ and the power needed (red).
+function pill(x,y,txt,col){
+  ctx.font='800 12px Rajdhani,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(txt).width+12;
+  ctx.globalAlpha=0.92;ctx.fillStyle='#070b16';ctx.strokeStyle=col;ctx.lineWidth=1.3;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,y-9,w,18,9);else ctx.rect(x-w/2,y-9,w,18);ctx.fill();ctx.stroke();
+  ctx.globalAlpha=1;ctx.fillStyle=col;ctx.fillText(txt,x,y+0.5);ctx.textBaseline='alphabetic';
+}
+function drawInspect(r){
+  const p=G.human,b=G.nodes[inspect.base];
+  if(!b||b.owner!==p||b.type!=='M'||b.iso){inspect=null;return;}
+  ctx.fillStyle='rgba(3,5,12,0.6)';ctx.fillRect(0,0,W,H);
+  const c=COLORS[p],pulse=0.5+0.5*Math.sin(performance.now()/160);
+  // own network that carries the beam, then the base itself
+  for(const n of G.nodes)if(n.owner===p&&beamPath(p,b.id,n.id,true))drawNode(n,r,G.time);
+  for(const t of G.nodes){
+    if(t.owner===p)continue;
+    const path=beamPath(p,b.id,t.id,false);if(!path)continue;
+    drawNode(t,r,G.time);
+    const def=defenseOf(t,p),net=b.power-def,ok=net>0,col=ok?'#39FF14':'#FF3355';
+    const rr=t.type==='M'?r*1.45:r;
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.globalAlpha=0.6+0.4*pulse;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.arc(SX(t),SY(t),rr+7,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    let txt;
+    if(ok){const s=T[t.type].tough*(1-(t.progBy===p?t.prog:0))/(net*K_CAP)/TEMPO/(G.speed||1);txt='~'+(s<10?s.toFixed(1):Math.round(s))+'s';}
+    else txt='✕ need '+(def+1);
+    pill(SX(t),SY(t)+rr+17,txt,col);
+  }
+  ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.globalAlpha=0.7+0.3*pulse;
+  ctx.beginPath();ctx.arc(SX(b),SY(b),r*1.45+10+pulse*3,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  const below=SY(b)+r*1.45+20,bot=$("bottom").getBoundingClientRect().top-12;
+  pill(SX(b),below<bot?below:SY(b)-r*1.45-24,'POWER '+b.power+' · REACH '+RANGE,c);
+}
+// ============================ TUTORIAL (first game) ============================
+// Each step advances by itself once its condition is met; the AI leaves you alone meanwhile.
+const TUT=[
+  {txt:()=>'Drag from your <b>Mother Base</b> — the number on it is its <b>power</b> — onto a grey node next to your territory.',
+   hl:()=>G.nodes.filter(n=>n.owner===G.human&&n.type==='M'),done:()=>G.arrows.some(a=>a.owner===G.human)||G.players[G.human].captures>0},
+  {txt:()=>'See the glowing <b>friction point</b> on the line? It moves toward the weaker side. When it reaches the node, the node is yours.',
+   hl:()=>[],done:()=>G.players[G.human].captures>0},
+  {txt:()=>G.players[G.human].coins<15?'Collecting coins… soon you can build <b>Energy ⚡</b> (15).':'Tap one of your plain nodes and build <b>Energy ⚡</b> (15). It earns coins and raises your base’s power — watch the number go up.',
+   hl:()=>G.players[G.human].coins<15?[]:G.nodes.filter(n=>n.owner===G.human&&n.type==='D'),done:()=>G.nodes.filter(n=>n.owner===G.human&&n.type==='E').length>=2},
+  {txt:()=>'<b>Long-press your base</b> to see everything it can reach: green shows how long a capture takes, red ✕ means the target is too strong.',
+   hl:()=>G.nodes.filter(n=>n.owner===G.human&&n.type==='M'),done:()=>!!G.didInspect},
+  {txt:()=>(G.goal==='bases'?'To win, <b>destroy every enemy Mother Base</b>.':'To win, <b>wipe every rival off the field</b>.')+' Under attack? Drag from your base onto your own node to reinforce it, or fire straight back. The AI is coming now — good luck!',
+   hl:()=>[],done:()=>false,last:true}];
+let coachHTML='';
+function updateCoach(){
+  const el=$('coach');
+  if(!G||G.tut<0||G.over||G.human<0){if(el.classList.contains('show')){el.classList.remove('show');coachHTML='';}return;}
+  while(G.tut<TUT.length&&!TUT[G.tut].last&&TUT[G.tut].done()){G.tut++;buzz(10);}
+  const s=TUT[G.tut];
+  const h=`<div class="k">TUTORIAL · ${G.tut+1}/${TUT.length}</div>${s.txt()}<div class="row">${s.last?'<button class="ok" data-c="ok">Got it</button>':'<button data-c="skip">Skip tutorial</button>'}</div>`;
+  if(h!==coachHTML){el.innerHTML=h;coachHTML=h;}
+  const mb=G.nodes.filter(n=>n.owner===G.human);const my=mb.length?mb.reduce((a,n)=>a+SY(n),0)/mb.length:H;
+  el.classList.toggle("top",my>H*0.5); // keep the card away from your own territory
+  el.classList.add('show');
+}
+function endTutorial(){if(!G)return;G.tut=-1;try{localStorage.setItem('energy2.tut','1');}catch(e){}updateCoach();}
+$('coach').addEventListener('click',e=>{const b=e.target.closest('button');if(b)endTutorial();});
+function drawTutHighlight(r){
+  const s=TUT[G.tut];if(!s)return;
+  const k=0.5+0.5*Math.sin(performance.now()/220);
+  for(const n of s.hl()){
+    const rr=(n.type==='M'?r*1.45:r)+10+k*6;
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.globalAlpha=0.35+0.5*(1-k);
+    ctx.beginPath();ctx.arc(SX(n),SY(n),rr,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
 function drawThreats(r){
   G.threats=G.threats.filter(h=>G.time-h.time<1.2&&G.nodes[h.node].owner===G.human);
   const fx=focal?focal[0]:W/2,fy=focal?focal[1]:H/2,fr=Math.min(W,H)*0.28;
@@ -990,6 +1077,7 @@ function updateHUD(){
   $('terr').innerHTML=html;
   $('legend').innerHTML=cnt.map((c,i)=>{const P=G.players[i];
     return `<span style="color:${COLORS[i]};opacity:${P.alive?1:.35}">${i===G.human?'You':NAMES[i]} ${Math.round(c/N*100)}%${G.goal==='bases'?' · ⌂'+P.bases:''}</span>`;}).join('');
+  updateCoach();
   if(sel!=null)refreshMenu();
 }
 
@@ -1039,7 +1127,7 @@ $('radial').addEventListener('pointerdown',e=>{
 });
 
 // ============================ INPUT ============================
-const ptrs=new Map();let drag=null,pan=null,pinch=null,focal=null,lastTap=0;
+const ptrs=new Map();let drag=null,pan=null,pinch=null,focal=null,lastTap=0,inspect=null;
 function nodeAt(x,y){
   let best=null,bd=Math.max(24,NR()*1.9);
   for(const n of G.nodes){const d=Math.hypot(SX(n)-x,SY(n)-y);if(d<bd){bd=d;best=n;}}
@@ -1049,7 +1137,7 @@ const ZMIN=0.6,ZMAX=3.5;
 function clampCam(){cam.z=clamp(cam.z,ZMIN,ZMAX);const lim=BS*cam.z*0.9+40;cam.x=clamp(cam.x,-lim,lim);cam.y=clamp(cam.y,-lim*ASPECT,lim*ASPECT);}
 cv.addEventListener('pointerdown',e=>{
   if(!G||G.over)return;
-  cv.setPointerCapture(e.pointerId);
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   focal=[e.clientX,e.clientY];
   if(ptrs.size===2){
@@ -1058,9 +1146,19 @@ cv.addEventListener('pointerdown',e=>{
     pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};return;
   }
   const n=nodeAt(e.clientX,e.clientY);
+  inspect=null;
   if($('radial').style.display==='block'){closeMenu();if(!n||n.owner!==G.human)return;}
   if(n&&n.owner===G.human&&G.players[G.human].alive){
     drag={origin:n.id,path:[],own:-1,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};
+    // long press (no movement) → show everything the firing base can reach, with capture times
+    const d=drag;
+    d.lp=setTimeout(()=>{
+      if(drag!==d||d.moved)return;
+      const b=pickBase(d.origin);
+      if(b<0){toast('Cut off from every Mother Base');return;}
+      d.inspect=true;inspect={base:b,until:Infinity};buzz(12);
+      if(G.tut>=0)G.didInspect=true;
+    },420);
   }else pan={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,node:n};
 });
 cv.addEventListener('pointermove',e=>{
@@ -1089,7 +1187,12 @@ function endPtr(e){
   if(!ptrs.has(e.pointerId))return;
   ptrs.delete(e.pointerId);
   if(pinch){if(ptrs.size<2)pinch=null;return;}
-  if(drag){const d=drag;drag=null;commitDrag(d);}
+  if(drag){
+    const d=drag;drag=null;clearTimeout(d.lp);
+    // released a long press without dragging: keep the reach map up for a moment
+    if(d.inspect&&!d.moved){if(inspect)inspect.until=performance.now()+2600;return;}
+    inspect=null;commitDrag(d);
+  }
   else if(pan){
     const p=pan;pan=null;
     if(!p.moved){
@@ -1217,10 +1320,11 @@ function drawPreview(){
 function start(seed){
   setPlayerColor(cfg.color);
   newGame(cfg.P,cfg.diff,false,typeof seed==='number'?seed:undefined,cfg.size,cfg.sym,cfg.goal);cam.z=1;cam.x=0;cam.y=0;closeMenu();
+  G.tut=localStorage.getItem("energy2.tut")==="1"?-1:0;G.didInspect=false;
   document.documentElement.style.setProperty('--pc',COLORS[0]);
   ['menu','pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));document.body.classList.remove('inmenu');
   setFrozen(false);setSpeed(cfg.spd??6);layout();
-  toast(cfg.goal==='bases'?'Destroy every enemy Mother Base · drag from your base to attack':'Wipe every rival off the field · drag from your base to attack');
+  if(G.tut<0)toast(cfg.goal==='bases'?'Destroy every enemy Mother Base · drag from your base to attack':'Wipe every rival off the field · drag from your base to attack');
 }
 function setSpeed(i){
   i=clamp(i|0,0,SPEEDS.length-1);const s=SPEEDS[i];if(G)G.speed=s;
@@ -1240,11 +1344,13 @@ $('restartBtn').onclick=()=>start(G?G.seed:undefined);
 $('regenBtn').onclick=()=>start();
 $('startBtn').onclick=()=>start();
 $('againBtn').onclick=()=>start();
-const toMenu=()=>{G=null;closeMenu();setFrozen(false);['pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');document.body.classList.add('inmenu');drawPreview();syncColour();};
+const toMenu=()=>{G=null;closeMenu();setFrozen(false);['pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');document.body.classList.add('inmenu');drawPreview();syncColour();updateCoach();};
+$("tutBtn").onclick=()=>{try{localStorage.removeItem("energy2.tut");}catch(e){}toast("Tutorial will run next game");};
 $('quitBtn').onclick=toMenu;$('menuBtn').onclick=toMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over)setFrozen(true);});
 function onGameOver(){
   if(G.human<0)return;
+  if(G.tut>=0)endTutorial();
   closeMenu();drag=null;
   const win=G.winner===G.human,pl=G.players[G.human];
   const t=$('endTitle');t.textContent=win?'VICTORY':'DEFEAT';t.style.color=win?'#39FF14':'#FF0055';
