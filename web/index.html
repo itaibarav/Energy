@@ -203,7 +203,7 @@ h1.ign .lt{animation:ignite 1s linear both}
       <div><div class="lbl">Sound</div><div class="seg" id="segSnd"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
       <div><div class="lbl">Vibration</div><div class="seg" id="segVib"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
     </div>
-    <div style="margin-top:12px"><div class="lbl">Menu background</div><div class="seg" id="segBg"><button data-v="live" class="on">Live battle</button><button data-v="still">Still</button></div></div>
+    <div style="margin-top:12px"><div class="lbl">Menu background</div><div class="seg" id="segBg"><button data-v="live" class="on">Particles</button><button data-v="still">Still</button></div></div>
     <button class="sec" id="tutBtn">Replay the tutorial next game</button>
   </div></details>
 </div></div>
@@ -793,8 +793,8 @@ function render(){
   const pnow=performance.now();
   if(G&&G.shake){const e=(pnow-G.shake)/280;if(e<1){const a=3*(1-e);ctx.translate((Math.random()-0.5)*2*a,(Math.random()-0.5)*2*a);}else G.shake=0;}
   if(grid)ctx.drawImage(grid,0,0,W,H);
+  if(!G){if(document.body.classList.contains('livebg'))drawMenuNet(pnow);else drawDust(pnow);return;}
   drawDust(pnow);
-  if(!G)return;
   const {nodes,adj}=G,r=NR(),now=G.time,gt=now/TEMPO;
   // opening reveal: rv = seconds since the intro began (null once it's over); IA fades the glow layers in
   const rv=G.intro?(pnow-G.intro.t0)/1000:null,IA=rv==null?1:clamp((rv-0.75)/0.5,0,1);
@@ -1503,7 +1503,7 @@ segInit('segSnd','snd');segInit('segVib','vib');segInit('segBg','bg');
 function onCfg(key){
   if(key==='snd'){if(cfg.snd==='off')SFX.mute();else SFX.ui();}
   else if(key==='vib'){if(cfg.vib==='on')buzz(20);}
-  else if(key==='bg'){if(!G||G.bg)startBg();}
+  else if(key==='bg'){if(!G)startBg();}
   else SFX.ui();
 }
 {const tg=$('segD');let sliding=false;
@@ -1529,12 +1529,42 @@ function drawPreview(){
   }
 }
 // Live menu background: an AI-vs-AI battle plays behind the menu (Advanced settings → Menu background)
+// Menu background: drifting particles in your colour that fade in and out, linked by lines when close
 function startBg(){
-  SFX.humOff();
-  if(cfg.bg==='still'){G=null;document.body.classList.remove('livebg');return;}
-  setPlayerColor(cfg.color);
-  newGame(3,'medium',true,undefined,'M','sym','field');G.bg=true;G.speed=1.6;cam.z=1.18;cam.x=0;cam.y=0;
-  document.body.classList.add('livebg');
+  SFX.humOff();G=null;resetCam();
+  document.body.classList.toggle('livebg',cfg.bg!=='still');
+}
+const MP=[];let mpLast=0,mpCol=null;
+function spawnMP(p,fresh){
+  const sp=6+Math.random()*34,a=Math.random()*Math.PI*2;
+  p.x=Math.random()*W;p.y=Math.random()*H;p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;
+  p.max=3+Math.random()*7;p.life=fresh?Math.random()*p.max:0;p.s=0.8+Math.random()*1.8;return p;
+}
+function hexRgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+function drawMenuNet(pnow){
+  const dt=Math.min(0.05,(pnow-(mpLast||pnow))/1000);mpLast=pnow;
+  const N=Math.round(clamp(W*H/7000,30,70));
+  while(MP.length<N)MP.push(spawnMP({},true));MP.length=N;
+  const tgt=hexRgb(PALETTE[cfg.color]);if(!mpCol)mpCol=tgt.slice();
+  for(let i=0;i<3;i++)mpCol[i]+=(tgt[i]-mpCol[i])*Math.min(1,dt*3); // fade to a newly picked colour
+  const col=`rgb(${mpCol.map(Math.round).join(',')})`;
+  for(const p of MP){
+    p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.life>=p.max||p.x<-40||p.x>W+40||p.y<-40||p.y>H+40)spawnMP(p,false);
+    p.a=Math.sin(Math.PI*clamp(p.life/p.max,0,1));
+  }
+  const R=Math.min(130,W*0.3);
+  ctx.strokeStyle=col;ctx.lineWidth=1;
+  for(let i=0;i<MP.length;i++){const a=MP[i];
+    for(let j=i+1;j<MP.length;j++){const b=MP[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;if(d2>R*R)continue;
+      const k=(1-Math.sqrt(d2)/R)*Math.min(a.a,b.a);if(k<0.02)continue;
+      ctx.globalAlpha=k*0.55;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+  const gl=glow(PALETTE[cfg.color]);
+  ctx.globalCompositeOperation='lighter';
+  for(const p of MP){const s=p.s*6;ctx.globalAlpha=p.a*0.5;ctx.drawImage(gl,p.x-s,p.y-s,s*2,s*2);}
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ffffff';
+  for(const p of MP){ctx.globalAlpha=p.a*0.9;ctx.beginPath();ctx.arc(p.x,p.y,p.s*0.7,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
 }
 // neon title: split into letters that ignite one after another
 {const h=$('menu').querySelector('h1'),tn=h.firstChild;
@@ -1627,7 +1657,6 @@ function frame(now){
   const dt=Math.min(0.1,Math.max(0,(now-last)/1000));last=now;
   try{
     if(G&&G.intro&&now-G.intro.t0>=G.intro.dur*1000){G.intro=null;G.engage=now;SFX.engage();buzz(12);}
-    if(G&&G.bg){if(G.over||G.time>260)startBg();else{const t=now/1000;cam.x=Math.sin(t*0.07)*BS*0.16;cam.y=Math.cos(t*0.05)*BS*0.22;}}
   }catch(e){reportErr(e);}
   try{if(G&&!G.paused&&!G.over&&!G.intro){let sim=dt*G.speed*TEMPO;while(sim>1e-6&&!G.over){const s=Math.min(sim,1/30);step(s);sim-=s;}}}catch(e){reportErr(e);}
   try{render();}catch(e){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;reportErr(e);}
