@@ -89,7 +89,7 @@ details{background:#0a1222;border:1px solid #1d2a44;border-radius:12px;padding:1
 summary{font-weight:700;cursor:pointer}
 details ul{margin:8px 0 2px;padding-left:18px;font-size:15px;color:#b8cbe6}
 details li{margin:5px 0}
-#preview{height:140px;position:relative}
+#preview{height:150px;position:relative}
 #preview canvas{position:absolute;inset:0;width:100%;height:100%}
 .stats{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:16px;background:#0a1222;border:1px solid #1d2a44;border-radius:12px;padding:12px 14px}
 .stats b{text-align:right;font-variant-numeric:tabular-nums}
@@ -100,6 +100,10 @@ body.inmenu #top,body.inmenu #bottom,body.inmenu #zoom{visibility:hidden}
 #zoom button:active{border-color:var(--cyan);color:var(--cyan)}
 #zoom svg{width:20px;height:20px}
 button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .seg button{font-size:14px;height:44px;padding:0 2px}
+#menu{align-items:flex-start}#menu>.card{margin:auto 0}
+#classicBtn{height:40px;font-size:15px;color:var(--dim)}
 </style>
 </head>
 <body class="inmenu">
@@ -122,19 +126,23 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
   <div><div class="lbl">Your colour</div><div class="sw" id="segC"></div></div>
   <div><div class="lbl">Players</div><div class="seg" id="segP"><button data-v="2" class="on">2<small>Duel</small></button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5<small>Chaos</small></button></div></div>
   <div><div class="lbl">Map size</div><div class="seg" id="segS"><button data-v="S">Small<small></small></button><button data-v="M" class="on">Medium<small></small></button><button data-v="L">Large<small></small></button><button data-v="XL">Huge<small></small></button></div></div>
+  <div class="row2">
+    <div><div class="lbl">Map layout</div><div class="seg" id="segM"><button data-v="sym" class="on">Symmetric</button><button data-v="rand">Random</button></div></div>
+    <div><div class="lbl">Goal</div><div class="seg" id="segG"><button data-v="bases" class="on">Bases</button><button data-v="field">Field</button></div></div>
+  </div>
   <div><div class="lbl">AI difficulty</div><div class="tog" id="segD"><span class="thumb"></span><button data-v="easy">Recruit</button><button data-v="medium" class="on">Tactician</button><button data-v="hard">Grandmaster</button></div></div>
   <button class="go" id="startBtn">START</button>
   <details><summary>How to play</summary><ul>
-    <li><b>Drag</b> from a Mother Base onto a node next to your territory: that exact base fires an energy beam. (Drag from any other node of yours and the nearest ready base fires.) Swipe across several neutral nodes to chain captures — neutral nodes fall 3× faster.</li>
-    <li><b>Energy tug-of-war:</b> every base streams power. On a contested node all streams are summed and the stronger side wins — the bar under the node shows who's pushing harder. Drag from a base onto <b>your own</b> node to <b>reinforce</b> it: your stream recharges it and pushes back against attackers.</li>
-    <li><b>Tap</b> any node you own to Hot-Swap it. You only pay the difference: Defense tower (10) shields itself and neighbours (half the shield deploys instantly) · Energy (15) earns +<span data-r="2"></span>/s and gives each adjacent base +40% beam power — a glowing link shows it, and boosted beams are thicker with a +40% tag · Mother Base (25) fires beams but costs −<span data-r="1"></span>/s.</li>
-    <li>Beams reach 4 hops from your Base/Energy/Defense nodes. A beam fires for <span data-t="8"></span> s, then overheats for <span data-t="3"></span> s. <b>Tap a firing base</b> to cut it early and recharge fast.</li>
-    <li>Two of your bases on one target = <b>×2.5 crossfire</b> (works for reinforcing too).</li>
-    <li><b>❚❚ freezes</b> the game while the board stays live: hot-swap nodes and lay out beams, then unfreeze. <b>☰</b> opens the menu.</li>
-    <li>Nodes cut off from every Mother Base lose shields and income and decay. Capture bridges!</li>
-    <li>3+ players: drag onto a rival's base to <b>Support</b> it — you pay <span data-r="1.5"></span>/s, it gains the same and +35% damage. Use it to stop a runaway leader.</li>
-    <li>Speed slider: 0.1× to 4×. Zoom with the + / − buttons or a pinch, drag empty space to move the board, ⤢ or double-tap to fit it back.</li>
+    <li><b>Goal</b> (set in the menu): <b>Bases</b> — destroy every enemy Mother Base; a player with no base is out. <b>Field</b> — wipe every rival off the board.</li>
+    <li>The number on a <b>Mother Base</b> is its <b>power</b>: 1 + the value of the Energy nodes feeding it. Network value: 1⚡=1 · 2⚡=2 · 3⚡=4 · 4⚡=5 · 5⚡=7 · every 2 more ⚡ add a bonus — so concentrate your Energy!</li>
+    <li>A new <b>Energy</b> node feeds the nearest base automatically (dots flow along the pipes into it). <b>Drag an Energy node</b> onto another base — or onto an Energy node of another network — to re-route it there.</li>
+    <li><b>Drag from a base</b> onto a node up to 5 steps away to attack it (swipe across several to chain). A <b>friction point</b> appears on the line between the two nodes and moves toward the weaker side, faster when the gap is bigger. Bases on the same target add up. Two bases firing at each other along the same line push against each other.</li>
+    <li>Drag from a base onto <b>your own</b> node to reinforce it: its power pushes back. Tap a firing base to stop its beam. Mother Bases have +1 built-in resistance.</li>
+    <li><b>Defense tower</b> (10): +1 resistance to itself and every linked node of yours. Towers stack. <b>Energy</b> (15): +<span data-r="2"></span>/s and power. <b>Mother Base</b> (25): another beam. Tap a node to build — you only pay the difference.</li>
+    <li>Nodes cut off from all your bases stop earning and fade to neutral. Cut their bridges!</li>
+    <li><b>❚❚</b> freezes the game while you plan · <b>☰</b> menu · speed slider 0.1×–4× · pinch or + / − to zoom, drag empty space to pan.</li>
   </ul></details>
+  <button class="sec" id="classicBtn">Classic rules (v1)</button>
 </div></div>
 
 <div class="ov hide" id="pauseOv"><div class="card">
@@ -155,96 +163,183 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 <script>
 {
 'use strict';
-// ============================ CONSTANTS (GDD v3.0) ============================
+// ============================ CONSTANTS ============================
 const PALETTE=['#00F0FF','#FF0055','#39FF14','#FF9E00','#B537F2'];
 const PNAMES=['Cyan','Magenta','Acid','Amber','Violet'];
-// per-match colour order: the human (player 0) gets the chosen colour, AIs get the rest
 let COLORS=PALETTE.slice(),NAMES=PNAMES.slice();
 function setPlayerColor(ci){
   const order=[ci,...PALETTE.keys()].filter((v,i,a)=>a.indexOf(v)===i);
   COLORS=order.map(i=>PALETTE[i]);NAMES=order.map(i=>PNAMES[i]);
 }
 const NEUTRAL='#2A324B';
+// tough = how much "push" it takes to capture (time = tough / (net power × K_CAP))
 const T={
-  D:{name:'Default',cost:0,inc:0.5,hp:10},
-  F:{name:'Defense',cost:10,inc:0.2,hp:14},
-  E:{name:'Energy',cost:15,inc:2.0,hp:12},
-  M:{name:'Mother Base',cost:25,inc:-1.0,hp:15}};
-const SHIELD_MAX=8,SHIELD_REGEN=2,HP_REGEN=0.6,REGEN_DELAY=2.5,TOWER_INSTANT=4;
-const BASE_DPS=1.6,NEUTRAL_MULT=3,CROSS_MULT=2.5,ENERGY_BOOST=0.4,PROXY_BOOST=0.35;
-const CHARGE_TIME=8,OVERHEAT=3,RECHARGE=0.12,RAPID_RECHARGE=0.45,MIN_FIRE=0.2,RANGE=4;
-const DECAY=1.5,PROXY_FLOW=1.5,START_COINS=10,CAPTURE_HP=0.5;
+  D:{name:'Node',cost:0,inc:0.5,tough:1},
+  F:{name:'Defense',cost:10,inc:0.3,tough:1.5},
+  E:{name:'Energy',cost:15,inc:2.0,tough:1.2},
+  M:{name:'Mother Base',cost:25,inc:0,tough:4}};
+const K_CAP=0.2,REGEN=0.15,ISO_DECAY=0.12,RANGE=5,START_COINS=10;
 // Global tempo: at 1× one real second advances the simulation TEMPO seconds.
 const TEMPO=0.5;
 const SPEEDS=[0.1,0.2,0.3,0.4,0.5,0.75,1,1.5,2,3,4];
 const rate=v=>String(Math.round(v*TEMPO*100)/100);
-// ring node counts, inner → outer (each divisible by player count for symmetry;
-// outer ring is largest so every start sector has ≥2 neutral buffer nodes)
-const MAPS={2:[4,8,12],3:[3,9,18],4:[4,8,8,20],5:[5,10,10,25]};
-// Map sizes: nodes per player on each ring (inner → outer); ring count = k × players.
-// Medium is the GDD layout above. Outer ring k ≥ 5 keeps a neutral buffer between starts.
-const SIZES={S:{label:'Small',k:[1,3,5]},M:{label:'Medium'},L:{label:'Large',k:[2,3,5,7]},XL:{label:'Huge',k:[1,3,4,5,8]}};
-function ringsFor(P,size){return SIZES[size]&&SIZES[size].k?SIZES[size].k.map(k=>k*P):MAPS[P];}
-function radiiFor(R){const r0={3:0.42,4:0.34,5:0.26}[R];return [...Array(R)].map((_,i)=>r0+(1-r0)*i/(R-1));}
-const nodeCount=(P,size)=>ringsFor(P,size).reduce((s,c)=>s+c,0);
+const SIZES={S:{label:'Small',k:9},M:{label:'Medium',k:12},L:{label:'Large',k:16},XL:{label:'Huge',k:22}};
+const nodeCount=(P,size)=>SIZES[size].k*P;
+const ASPECT=1.65; // board is an ellipse, taller than wide (portrait)
 const DIFF={
-  easy:  {label:'Recruit',    tick:3.5,hops:2,cut:false,cross:false,proxy:0,heat:false,builds:1},
-  medium:{label:'Tactician',  tick:1.8,hops:3,cut:true, cross:false,proxy:1,heat:false,builds:1},
-  hard:  {label:'Grandmaster',tick:0.8,hops:4,cut:true, cross:true, proxy:2,heat:true, builds:2}};
+  easy:  {label:'Recruit',    tick:3.2,combine:false,siege:false,feeds:false,towers:false,peace:45,builds:1},
+  medium:{label:'Tactician',  tick:1.6,combine:false,siege:true,feeds:false,towers:true, peace:20,builds:1},
+  hard:  {label:'Grandmaster',tick:0.8,combine:true, siege:true,feeds:true, towers:true, peace:0, builds:2}};
+// network value of n Energy nodes feeding one base: 1,2,4,5,7,8,10…
+function netValue(n){return n<3?n:n+1+Math.floor((n-3)/2);}
 
 const rand=Math.random;
-function shuffle(a,rng=rand){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-// small seeded PRNG so a map can be replayed exactly (Restart — same map)
 function mulberry32(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
+// ============================ MAP GENERATION ============================
+// Nodes are scattered (best-candidate sampling) in a unit disk. In symmetric mode one
+// sector is generated and rotated for every player, and every link decision is applied
+// to a whole rotation orbit, so all players get an identical position.
+// Links: Gabriel graph (planar — no crossings) → minimum spanning tree always kept for
+// connectivity, other links kept up to a max length, degree trimmed to 2–5.
+function genMap(P,size,sym,rng){
+  const N=nodeCount(P,size),S=sym?P:1,M=N/S;
+  const sp=Math.sqrt(Math.PI*0.9/N),minD=sp*0.7,maxLen=sp*1.9;
+  const rotP=(x,y,k)=>{const a=2*Math.PI*k/S,c=Math.cos(a),s=Math.sin(a);return [x*c-y*s,x*s+y*c];};
+  const pts=new Array(N),placed=[];
+  const score=(x,y)=>{
+    let d=1e9;
+    for(let k=0;k<S;k++){const [a,b]=rotP(x,y,k);for(const q of placed)d=Math.min(d,Math.hypot(q[0]-a,q[1]-b));}
+    if(S>1){const [a,b]=rotP(x,y,1);d=Math.min(d,Math.hypot(a-x,b-y));}
+    return d;
+  };
+  const tries=sym?10:4;
+  for(let j=0;j<M;j++){
+    let best=null,bs=-1;
+    for(let t=0,good=0;t<90&&good<tries;t++){
+      const r=0.95*Math.sqrt(rng()),a=rng()*2*Math.PI,x=r*Math.cos(a),y=r*Math.sin(a),s=score(x,y);
+      if(s>=minD)good++;
+      if(s>bs){bs=s;best=[x,y];}
+    }
+    for(let k=0;k<S;k++){const q=rotP(best[0],best[1],k);pts[j*S+k]=q;placed.push(q);}
+  }
+  // orbit of an edge under rotation (node i = orbit*S + copy)
+  const rot1=i=>i-(i%S)+((i%S)+1)%S;
+  const keyOf=(a,b)=>a<b?a*N+b:b*N+a,pair=k=>[Math.floor(k/N),k%N];
+  const orbit=(a,b)=>{const o=[];let x=a,y=b;for(let k=0;k<S;k++){const key=keyOf(x,y);if(!o.includes(key))o.push(key);x=rot1(x);y=rot1(y);}return o.sort((u,v)=>u-v);};
+  const d2=(i,j)=>(pts[i][0]-pts[j][0])**2+(pts[i][1]-pts[j][1])**2;
+  const gab=[],seen=new Set();
+  for(let a=0;a<N;a+=S)for(let b=0;b<N;b++){
+    if(b===a)continue;
+    const keys=orbit(a,b);if(seen.has(keys[0]))continue;seen.add(keys[0]);
+    const mx=(pts[a][0]+pts[b][0])/2,my=(pts[a][1]+pts[b][1])/2,r2=d2(a,b)/4;
+    let ok=true;
+    for(let c=0;c<N&&ok;c++)if(c!==a&&c!==b&&(pts[c][0]-mx)**2+(pts[c][1]-my)**2<r2*0.985)ok=false;
+    if(ok)gab.push({keys,len:Math.sqrt(d2(a,b))});
+  }
+  gab.sort((x,y)=>x.len-y.len);
+  const par=[...Array(N).keys()],find=x=>par[x]===x?x:(par[x]=find(par[x]));
+  const keep=new Set(),mst=new Set(),deg=new Array(N).fill(0);
+  const add=e=>{for(const k of e.keys)if(!keep.has(k)){keep.add(k);const [a,b]=pair(k);deg[a]++;deg[b]++;}};
+  const del=e=>{for(const k of e.keys)if(keep.has(k)){keep.delete(k);const [a,b]=pair(k);deg[a]--;deg[b]--;}};
+  for(const e of gab){
+    let useful=false;
+    for(const k of e.keys){const [a,b]=pair(k);if(find(a)!==find(b))useful=true;}
+    if(useful){for(const k of e.keys){const [a,b]=pair(k);par[find(a)]=find(b);}add(e);mst.add(e);}
+    else if(e.len<=maxLen)add(e);
+  }
+  for(let i=gab.length-1;i>=0;i--){
+    const e=gab[i];if(mst.has(e)||!keep.has(e.keys[0]))continue;
+    if(e.keys.some(k=>{const [a,b]=pair(k);return deg[a]>5||deg[b]>5;}))del(e);
+  }
+  // every node gets at least 2 links: next Gabriel link, else the shortest link that crosses nothing
+  const cross=(a,b,c,d)=>{if(a===c||a===d||b===c||b===d)return false;
+    const o=(p,q,r)=>Math.sign((pts[q][0]-pts[p][0])*(pts[r][1]-pts[p][1])-(pts[q][1]-pts[p][1])*(pts[r][0]-pts[p][0]));
+    return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0;};
+  for(let i=0;i<N;i++)if(deg[i]<2){
+    let done=false;
+    for(const e of gab){
+      if(keep.has(e.keys[0]))continue;
+      if(e.keys.some(k=>{const [a,b]=pair(k);return a===i||b===i;})){add(e);done=true;break;}
+    }
+    if(done)continue;
+    const cand=[...Array(N).keys()].filter(j=>j!==i&&!keep.has(keyOf(i,j))).sort((u,v)=>d2(i,u)-d2(i,v));
+    for(const j of cand){
+      const keys=orbit(i,j);
+      if(keys.some(k=>{const [a,b]=pair(k);for(const k2 of keep){const [c,d]=pair(k2);if(cross(a,b,c,d))return true;}return false;}))continue;
+      add({keys});break;
+    }
+  }
+  const adj=pts.map(()=>[]);
+  for(const k of keep){const [a,b]=pair(k);adj[a].push(b);adj[b].push(a);}
+  // starting positions: a Mother Base far from the centre + two neighbours (Energy, Node)
+  const starts=[],nbrs=[],used=new Set();
+  const byLen=i=>adj[i].slice().sort((u,v)=>d2(i,u)-d2(i,v));
+  if(sym){
+    let bj=0,br=-1;
+    for(let j=0;j<M;j++){const i=j*S,r=Math.hypot(...pts[i]);if(adj[i].length>=2&&r>br&&!adj[i].some(v=>Math.floor(v/S)===j)){br=r;bj=j;}}
+    const s0=bj*S,n0=byLen(s0).filter(v=>Math.floor(v/S)!==bj).slice(0,2);
+    for(let k=0;k<P;k++){
+      let s=s0,ns=n0.slice();for(let r=0;r<k;r++){s=rot1(s);ns=ns.map(rot1);}
+      starts.push(s);nbrs.push(ns);
+    }
+  }else{
+    const a0=rng()*2*Math.PI;
+    for(let k=0;k<P;k++){
+      const a=a0+2*Math.PI*k/P,tx=0.82*Math.cos(a),ty=0.82*Math.sin(a);
+      let best=-1,bd=1e9;
+      for(let i=0;i<N;i++){if(used.has(i)||adj[i].length<2)continue;const d=Math.hypot(pts[i][0]-tx,pts[i][1]-ty);if(d<bd){bd=d;best=i;}}
+      used.add(best);for(const v of adj[best])used.add(v);
+      starts.push(best);
+    }
+    for(const s of starts)nbrs.push(byLen(s).filter(v=>!starts.includes(v)).slice(0,2));
+  }
+  // rotate so player 0 starts at the bottom, then stretch into a portrait ellipse
+  const ang=Math.PI/2-Math.atan2(pts[starts[0]][1],pts[starts[0]][0]),c=Math.cos(ang),s=Math.sin(ang);
+  const out=pts.map(([x,y])=>[x*c-y*s,(x*s+y*c)*ASPECT]);
+  let minE=1;for(let a=0;a<N;a++)for(const b of adj[a])minE=Math.min(minE,Math.hypot(out[a][0]-out[b][0],out[a][1]-out[b][1]));
+  return {pts:out,adj,starts,nbrs,sp:minE};
+}
+
 // ============================ GAME STATE ============================
 let G=null;
-function newGame(P,diff,allAI,seed,size='M'){
+function newGame(P,diff,allAI,seed,size='M',sym='sym',goal='bases'){
   if(seed===undefined)seed=Math.floor(Math.random()*4294967296);
-  const mrng=mulberry32(seed);
-  const rings=ringsFor(P,size),R=rings.length,radii=radiiFor(R);
-  // closest node spacing (world units) → caps drawn node size on dense maps
-  let sp=1;rings.forEach((c,r)=>{if(c>=2)sp=Math.min(sp,2*Math.PI*radii[r]/c);if(r)sp=Math.min(sp,radii[r]-radii[r-1]);});
-  const nodes=[],ringIds=[];
-  rings.forEach((c,r)=>{
-    const ids=[],off=((R-1-r)%2)*Math.PI/c;
-    for(let i=0;i<c;i++){
-      const a=Math.PI/2+2*Math.PI*i/c+off,id=nodes.length;
-      nodes.push({id,ring:r,a,x:Math.cos(a)*radii[r],y:Math.sin(a)*radii[r],owner:-1,type:'D',hp:10,shield:0,
-        lastHit:-99,hitBy:-1,charge:1,cool:0,rapid:false,iso:false,lum:0,covered:false,flash:0});
-      ids.push(id);
-    }
-    ringIds.push(ids);
-  });
-  const adj=nodes.map(()=>[]);
-  const link=(a,b)=>{if(a!==b&&!adj[a].includes(b)){adj[a].push(b);adj[b].push(a);}};
-  rings.forEach((c,r)=>{if(c>=3)for(let i=0;i<c;i++)link(ringIds[r][i],ringIds[r][(i+1)%c]);});
-  // radial pipes: same random pattern in each player's sector → symmetric map
-  for(let r=0;r<R-1;r++){
-    const ci=rings[r],co=rings[r+1],s=ci/P,k=Math.max(1,Math.ceil(s*0.55));
-    const pat=shuffle([...Array(s).keys()],mrng).slice(0,k);
-    const offI=((R-1-r)%2)*0.5,offO=((R-2-r)%2)*0.5;
-    for(let i=0;i<ci;i++){
-      if(!pat.includes(i%s))continue;
-      const x=(i+offI)*co/ci-offO,j=((Math.round(x+1e-6)%co)+co)%co;
-      link(ringIds[r][i],ringIds[r+1][j]);
-    }
-  }
-  const outer=ringIds[R-1],co=rings[R-1],so=co/P,arr=shuffle(['M','E','D'],mrng),players=[];
+  const m=genMap(P,size,sym==='sym',mulberry32(seed));
+  const nodes=m.pts.map(([x,y],id)=>({id,x,y,owner:-1,type:'D',prog:0,progBy:-1,iso:false,feed:-1,fpath:null,
+    power:0,feeders:0,resist:0,lum:0,flash:0,front:null}));
+  const players=[];
   for(let p=0;p<P;p++){
-    players.push({id:p,coins:START_COINS,income:0,alive:true,ai:allAI||p>0,aiT:0.5+rand(),proxyT:2+rand()*3,
-      hist:[],state:'expand',hegemon:-1,proxyLeader:-1,threat:[],owned:3,peak:3,captures:0,elimAt:0});
-    [-1,0,1].forEach((d,k)=>{const n=nodes[outer[((p*so+d)%co+co)%co]];n.owner=p;n.type=arr[k];n.hp=T[arr[k]].hp;});
+    players.push({id:p,coins:START_COINS,income:0,alive:true,ai:allAI||p>0,aiT:0.5+rand()*0.5,feedT:3,
+      owned:3,bases:1,peak:3,captures:0,elimAt:0});
+    const b=nodes[m.starts[p]];b.owner=p;b.type='M';
+    m.nbrs[p].forEach((v,k)=>{const n=nodes[v];n.owner=p;n.type=k===0?'E':'D';});
   }
-  G={P,diff,seed,size,rings,radii,sp,D:DIFF[diff],nodes,adj,players,arrows:[],time:0,speed:1,paused:false,over:false,
-     human:allAI?-1:0,threats:[],fx:[],net:null,histT:0,dirty:true};
+  G={P,diff,seed,size,sym,goal,sp:m.sp,D:DIFF[diff],nodes,adj:m.adj,players,arrows:[],time:0,speed:1,paused:false,over:false,
+     human:allAI?-1:0,threats:[],fx:[],net:null};
   computeNet();
 }
 
 // ============================ NETWORK ANALYSIS ============================
+// BFS through a player's own nodes from `from` until goal(u) is true; returns the path or null.
+// avoidM: don't route through other Mother Bases (falls back to allowing it).
+function ownPath(p,from,goal,avoidM){
+  for(const avoid of avoidM?[true,false]:[false]){
+    const prev=new Map([[from,-1]]),q=[from];let hit=-1;
+    for(let h=0;h<q.length;h++){
+      const u=q[h];
+      if(u!==from&&goal(u)){hit=u;break;}
+      if(avoid&&u!==from&&G.nodes[u].type==='M')continue;
+      for(const v of G.adj[u])if(!prev.has(v)&&G.nodes[v].owner===p){prev.set(v,u);q.push(v);}
+    }
+    if(hit<0)continue;
+    const path=[];for(let u=hit;u>=0;u=prev.get(u))path.push(u);return path.reverse();
+  }
+  return null;
+}
 function computeNet(){
-  const {nodes,adj,P}=G,N=nodes.length,comp=[],rdist=[];
+  const {nodes,adj,P}=G,N=nodes.length,comp=[];
   for(let p=0;p<P;p++){
     const c=new Int16Array(N).fill(-1);
     for(const n of nodes)if(n.owner===p&&n.type==='M'&&c[n.id]<0){
@@ -252,69 +347,50 @@ function computeNet(){
       while(q.length){const u=q.pop();for(const v of adj[u])if(c[v]<0&&nodes[v].owner===p){c[v]=n.id;q.push(v);}}
     }
     comp.push(c);
-    // distance to nearest relay (Mother Base / Defense / Energy) through own connected nodes
-    const d=new Int16Array(N).fill(99),q=[];
-    for(const n of nodes)if(n.owner===p&&c[n.id]>=0&&n.type!=='D'){d[n.id]=0;q.push(n.id);}
-    for(let h=0;h<q.length;h++){const u=q[h];for(const v of adj[u])if(d[v]===99&&nodes[v].owner===p&&c[v]>=0){d[v]=d[u]+1;q.push(v);}}
-    rdist.push(d);
   }
-  for(const n of nodes)n.iso=n.owner>=0&&comp[n.owner][n.id]<0;
+  G.net={comp};
+  for(const n of nodes){n.iso=n.owner>=0&&comp[n.owner][n.id]<0;n.resist=0;n.lum=0;}
+  // Defense towers: +1 resistance to themselves and every linked node of theirs (stacking)
+  // a Mother Base has +1 built-in resistance
+  for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='M')n.resist++;
+  for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='F'){
+    n.resist++;for(const v of adj[n.id]){const m=nodes[v];if(m.owner===n.owner&&!m.iso)m.resist++;}
+  }
+  // Energy feeding: keep the chosen base if still connected, else the nearest base
+  const cnt={};
+  for(const e of nodes){
+    if(e.type!=='E'||e.owner<0||e.iso){e.feed=-1;e.fpath=null;continue;}
+    const p=e.owner,c=comp[p];let f=e.feed;
+    if(f<0||nodes[f].owner!==p||nodes[f].type!=='M'||c[f]!==c[e.id])f=-1;
+    const path=ownPath(p,e.id,u=>nodes[u].type==='M'&&(f<0||u===f),f>=0);
+    if(!path){e.feed=-1;e.fpath=null;continue;}
+    e.feed=path[path.length-1];e.fpath=path;
+    cnt[e.feed]=(cnt[e.feed]||0)+1;
+    for(const u of path)nodes[u].lum=Math.max(nodes[u].lum,0.45);
+  }
   for(const n of nodes){
-    if(n.owner<0||n.iso){n.covered=false;n.lum=0;continue;}
-    n.covered=n.type==='F'||adj[n.id].some(v=>{const m=nodes[v];return m.owner===n.owner&&m.type==='F'&&!m.iso;});
-    let l=n.type==='M'?1:n.type==='E'?0.85:0.18;
-    for(const v of adj[n.id]){
-      const m=nodes[v];if(m.owner!==n.owner)continue;
-      if(m.type==='M')l=Math.max(l,0.75);else if(m.type==='E')l=Math.max(l,0.6);
-      for(const w of adj[v]){const o=nodes[w];if(o.owner===n.owner&&o.type==='M')l=Math.max(l,0.45);}
-    }
-    n.lum=l;
+    if(n.type==='M'){n.feeders=cnt[n.id]||0;n.power=n.owner>=0&&!n.iso?1+netValue(n.feeders):0;}
+    if(n.owner>=0&&!n.iso)n.lum=Math.max(n.lum,{M:1,E:0.8,F:0.5,D:0.2}[n.type]);
   }
-  G.net={comp,rdist};G.dirty=false;
 }
-// hop range from player's relay network to target t; -1 if base can't reach it
-function rangeTo(p,base,t,maxR=RANGE){
-  const {comp,rdist}=G.net,c=comp[p][base];if(c<0||G.nodes[t].owner===p)return -1;
-  let best=99;
-  for(const v of G.adj[t])if(G.nodes[v].owner===p&&comp[p][v]===c)best=Math.min(best,rdist[p][v]+1);
-  return best<=maxR?best:-1;
-}
-// Route of a beam through the player's own pipes. Attack beams end on the enemy node
-// next to the network; reinforce beams (own=true) end on the player's own node t.
-// The route avoids passing through other Mother Bases whenever possible, so a beam
-// always visibly leaves the base that fires it.
+// Route of a beam through the player's own pipes, at most RANGE steps from the base.
+// Attack beams end on the target (path[-2] is the node it is fired from); reinforce
+// beams (own=true) end on the player's own node t. Avoids other Mother Bases if possible.
 function beamPath(p,base,t,own){
   for(const avoid of [true,false]){
-    const prev=new Map([[base,-1]]),q=[base];let end=-1;
+    const prev=new Map([[base,-1]]),dep=new Map([[base,0]]),q=[base];let end=-1;
     for(let h=0;h<q.length;h++){
-      const u=q[h];
-      if(own?u===t:G.adj[u].includes(t)){end=u;break;}
+      const u=q[h],d=dep.get(u);
+      if(own?u===t:(d+1<=RANGE&&G.adj[u].includes(t))){end=u;break;}
+      if(d>=RANGE)continue;
       if(avoid&&u!==base&&G.nodes[u].type==='M')continue;
-      for(const v of G.adj[u])if(!prev.has(v)&&G.nodes[v].owner===p){prev.set(v,u);q.push(v);}
+      for(const v of G.adj[u])if(!prev.has(v)&&G.nodes[v].owner===p){prev.set(v,u);dep.set(v,d+1);q.push(v);}
     }
     if(end<0)continue;
     const path=own?[]:[t];for(let u=end;u>=0;u=prev.get(u))path.push(u);
     return path.reverse();
   }
   return null;
-}
-// energy a Mother Base streams per second (attack damage or reinforcement)
-function basePower(b){return BASE_DPS*(1+ENERGY_BOOST*energyAdj(b))*(empowered(b.id)?1+PROXY_BOOST:1);}
-function anyPath(a,b){
-  const prev=new Map([[a,-1]]),q=[a];
-  for(let h=0;h<q.length;h++){const u=q[h];if(u===b)break;for(const v of G.adj[u])if(!prev.has(v)){prev.set(v,u);q.push(v);}}
-  if(!prev.has(b))return [a,b];
-  const path=[];for(let u=b;u>=0;u=prev.get(u))path.push(u);return path.reverse();
-}
-// hops from player's territory border to node t (any nodes), -1 if > RANGE
-function borderDist(p,t){
-  const seen=new Map([[t,0]]),q=[t];
-  for(let h=0;h<q.length;h++){
-    const u=q[h],d=seen.get(u);if(G.nodes[u].owner===p)return d;
-    if(d>=RANGE)continue;
-    for(const v of G.adj[u])if(!seen.has(v)){seen.set(v,d+1);q.push(v);}
-  }
-  return -1;
 }
 // number of owner's connected nodes that capturing t would cut off from every Mother Base
 function isoCount(t){
@@ -328,102 +404,71 @@ function isoCount(t){
   return c;
 }
 const arrowOf=b=>G.arrows.find(a=>a.base===b);
-function removeArrow(a,rapid){const i=G.arrows.indexOf(a);if(i>=0){G.arrows.splice(i,1);if(rapid)G.nodes[a.base].rapid=true;}}
-function cancelBase(b,rapid){const a=arrowOf(b);if(a)removeArrow(a,rapid);}
-function energyAdj(b){let k=0;for(const v of G.adj[b.id]){const m=G.nodes[v];if(m.owner===b.owner&&m.type==='E'&&!m.iso)k++;}return k;}
-const empowered=b=>G.arrows.some(a=>a.kind==='proxy'&&a.to===b);
+function removeArrow(a){const i=G.arrows.indexOf(a);if(i>=0)G.arrows.splice(i,1);}
+function cancelBase(b){const a=arrowOf(b);if(a)removeArrow(a);}
 function counts(){const c=new Array(G.P).fill(0);for(const n of G.nodes)if(n.owner>=0)c[n.owner]++;return c;}
+// where an Energy node would feed if dropped on own node m (-1 = can't)
+function feedTarget(e,m){
+  if(!m||m.owner!==e.owner||e.iso)return -1;
+  const c=G.net.comp[e.owner];
+  if(m.type==='M')return c[m.id]===c[e.id]?m.id:-1;
+  if(m.type==='E'&&m.feed>=0&&m!==e)return c[m.feed]===c[e.id]?m.feed:-1;
+  return -1;
+}
 
 // ============================ ACTIONS ============================
-function swapCost(n,t){return Math.max(0,T[t].cost-T[n.type].cost);}
+// every extra Mother Base you build costs MB_STEP more than the last
+const MB_STEP=15;
+function typeCost(t,p){return t==='M'&&p>=0?T.M.cost+MB_STEP*(G.players[p].built||0):T[t].cost;}
+function swapCost(n,t){return Math.max(0,typeCost(t,n.owner)-T[n.type].cost);}
 function hotSwap(p,n,t){
   if(n.owner!==p||n.type===t)return 'Already '+T[t].name;
+  if(n.type==='M'&&G.goal==='bases'&&G.nodes.filter(m=>m.owner===p&&m.type==='M').length<=1)return "Can't remove your last Mother Base";
   const cost=swapCost(n,t),pl=G.players[p];
   if(pl.coins<cost)return 'Need '+cost+' coins';
-  pl.coins-=cost;
-  const ratio=n.hp/T[n.type].hp;
-  if(n.type==='M')cancelBase(n.id,false);
-  G.arrows=G.arrows.filter(a=>!(a.kind==='proxy'&&a.to===n.id&&t!=='M'));
-  n.type=t;n.hp=Math.max(1,ratio*T[t].hp);
-  if(t==='M'){n.charge=1;n.cool=0;}
-  n.flash=1;G.dirty=true;computeNet();
-  // a freshly built tower deploys half its shield instantly on itself and its neighbours
-  if(t==='F'&&!n.iso)for(const m of [n,...G.adj[n.id].map(v=>G.nodes[v])])
-    if(m.owner===p&&!m.iso)m.shield=Math.max(m.shield,TOWER_INSTANT);
+  pl.coins-=cost;if(t==='M')pl.built=(pl.built||0)+1;
+  if(n.type==='M')cancelBase(n.id);
+  n.type=t;n.feed=-1;n.flash=1;computeNet();
   return null;
 }
 function fire(p,base,targets){
   const b=G.nodes[base];
   if(b.owner!==p||b.type!=='M')return 'Not a Mother Base';
-  if(b.cool>0||b.charge<MIN_FIRE)return 'Base overheated';
+  if(b.iso)return 'Base is cut off';
   targets=targets.filter(t=>G.nodes[t].owner!==p);
-  const i=targets.findIndex(t=>rangeTo(p,base,t)>=0);
-  if(i<0)return 'Out of range — 4 hops from Base/Energy/Defense';
-  cancelBase(base,false);
-  G.arrows.push({kind:'atk',owner:p,base,queue:targets.slice(i),target:targets[i],path:null});
+  const i=targets.findIndex(t=>beamPath(p,base,t,false));
+  if(i<0)return 'Out of range — '+RANGE+' steps from the base';
+  cancelBase(base);
+  G.arrows.push({kind:'atk',owner:p,base,queue:targets.slice(i),target:targets[i],path:null,src:-1});
   return null;
 }
-// Reinforce: stream the base's energy into one of your own nodes to recharge its HP
-// and push back against attackers (tug-of-war).
+// Reinforce: stream the base's power into one of your own nodes to push back attackers
 function reinforce(p,base,to){
   const b=G.nodes[base],t=G.nodes[to];
   if(b.owner!==p||b.type!=='M')return 'Not a Mother Base';
   if(t.owner!==p||to===base)return 'Pick another node of yours';
-  if(b.cool>0||b.charge<MIN_FIRE)return 'Base overheated';
-  const c=G.net.comp[p];if(c[base]<0||c[base]!==c[to])return 'Not connected to that base';
-  cancelBase(base,false);
-  G.arrows.push({kind:'heal',owner:p,base,target:to,path:beamPath(p,base,to,true)});
+  const path=beamPath(p,base,to,true);if(!path)return 'Too far from that base';
+  cancelBase(base);
+  G.arrows.push({kind:'heal',owner:p,base,target:to,path});
   return null;
 }
-function healNode(t,amt){
-  const mx=T[t.type].hp,room=mx-t.hp,h=Math.min(room,amt);t.hp+=h;
-  let s=0;if(amt>h&&t.covered){s=Math.min(SHIELD_MAX-t.shield,amt-h);t.shield+=s;}
-  t.hAcc=(t.hAcc||0)+h+s;t.healT=G.time;
-  const rt=performance.now();
-  if(G.human>=0&&t.hAcc>=0.05&&rt-(t.hRT??-1e9)>=450){
-    G.floats=G.floats||[];
-    G.floats.push({x:t.x,y:t.y,dx:0,txt:'+'+(t.hAcc<1?t.hAcc.toFixed(1):Math.round(t.hAcc)),col:'#39FF14',born:rt});
-    t.hAcc=0;t.hRT=rt;
-  }
-}
-function support(p,base,to){
-  const b=G.nodes[base],t=G.nodes[to];
-  if(b.owner!==p||b.type!=='M'||t.type!=='M'||t.owner<0||t.owner===p)return 'Invalid link';
-  if(b.cool>0||b.charge<MIN_FIRE)return 'Base overheated';
-  if(borderDist(p,to)<0)return 'Too far — must be within 4 hops of your border';
-  cancelBase(base,false);
-  G.arrows.push({kind:'proxy',owner:p,base,to,toOwner:t.owner,path:anyPath(base,to),pt:0});
-  return null;
+function setFeed(p,e,m){
+  if(e.owner!==p||e.type!=='E')return 'Not your Energy node';
+  const f=feedTarget(e,m);if(f<0)return 'Not connected to that network';
+  e.feed=f;computeNet();return null;
 }
 function capture(t,p){
   const prev=t.owner;
-  for(const a of G.arrows.slice())if(a.base===t.id||(a.kind==='proxy'&&a.to===t.id))removeArrow(a,false);
-  t.owner=p;t.type='D';t.hp=T.D.hp*CAPTURE_HP;t.shield=0;t.charge=1;t.cool=0;t.flash=1;
-  G.fx.push({x:t.x,y:t.y,c:COLORS[p],t:0});
+  for(const a of G.arrows.slice())if(a.base===t.id)removeArrow(a);
+  t.owner=p;t.type='D';t.prog=0;t.progBy=-1;t.feed=-1;t.flash=1;t.front=null;
+  G.fx.push({x:t.x,y:t.y,c:p>=0?COLORS[p]:NEUTRAL,t:0});
   if(p>=0)G.players[p].captures++;
   if(G.human>=0&&(p===G.human||prev===G.human))buzz(prev===G.human?35:12);
   computeNet();
 }
-function damage(t,amt,p){
-  t.lastHit=G.time;t.hitBy=p;
-  let sAbs=0;
-  if(t.shield>0){sAbs=Math.min(t.shield,amt);t.shield-=sAbs;amt-=sAbs;}
-  t.hp-=amt;
-  // batch tiny per-tick damage into readable floating numbers (at most ~2 per second per node, in real time)
-  t.dAcc=(t.dAcc||0)+amt;t.sAcc=(t.sAcc||0)+sAbs;
-  const rt=performance.now();
-  if(G.human>=0&&(t.hp<=0||rt-(t.dRT??-1e9)>=450)){
-    const fmt=v=>v<1?v.toFixed(1):String(Math.round(v));
-    G.floats=G.floats||[];
-    if(t.sAcc>=0.05)G.floats.push({x:t.x,y:t.y,dx:-8,txt:'−'+fmt(t.sAcc),col:'#9fdcff',born:performance.now()});
-    if(t.dAcc>=0.05)G.floats.push({x:t.x,y:t.y,dx:t.sAcc>=0.05?8:0,txt:'−'+fmt(t.dAcc),col:t.owner<0?'#c7cfe6':'#ff5577',born:performance.now()});
-    t.dAcc=0;t.sAcc=0;t.dRT=rt;
-  }
-  if(t.owner===G.human&&p!==G.human){
-    const h=G.threats.find(h=>h.node===t.id);
-    if(h){h.time=G.time;h.p=p;}else G.threats.push({node:t.id,p,time:G.time});
-  }
-  if(t.hp<=0)capture(t,p);
+function threat(t,q){
+  const h=G.threats.find(h=>h.node===t.id);
+  if(h){h.time=G.time;h.p=q;}else G.threats.push({node:t.id,p:q,time:G.time});
 }
 
 // ============================ SIMULATION STEP ============================
@@ -434,94 +479,75 @@ function step(dt){
   // economy
   for(const pl of players)pl.income=0;
   for(const n of nodes)if(n.owner>=0&&!n.iso)players[n.owner].income+=T[n.type].inc;
-  for(const a of G.arrows)if(a.kind==='proxy'){players[a.owner].income-=PROXY_FLOW;players[a.toOwner].income+=PROXY_FLOW;}
-  for(const pl of players)if(pl.alive)pl.coins=Math.max(0,pl.coins+pl.income*dt);
-  // mother base charge / overheat cycle
-  for(const n of nodes){
-    if(n.type!=='M'||n.owner<0)continue;
-    const a=arrowOf(n.id);
-    if(a){
-      n.charge-=dt/(CHARGE_TIME*(a.kind==='proxy'?2:1));
-      if(n.charge<=0){n.charge=0;n.cool=OVERHEAT;n.rapid=false;removeArrow(a,false);}
-    }else if(n.cool>0)n.cool=Math.max(0,n.cool-dt);
-    else if(n.charge<1){n.charge=Math.min(1,n.charge+dt*(n.rapid?RAPID_RECHARGE:RECHARGE));if(n.charge>=1)n.rapid=false;}
-  }
-  // arrows
-  const hits=new Map();
+  for(const pl of players)if(pl.alive)pl.coins+=pl.income*dt;
+  // beams
+  const atk=new Map(),rein=new Map();
   for(const a of G.arrows.slice()){
     const b=nodes[a.base];
-    if(b.owner!==a.owner||b.type!=='M'){removeArrow(a,false);continue;}
-    if(a.kind==='proxy'){
-      const t=nodes[a.to];
-      if(t.owner!==a.toOwner||t.type!=='M'||!players[a.toOwner].alive){removeArrow(a,true);continue;}
-      if((a.pt-=dt)<=0){a.pt=0.5;if(borderDist(a.owner,a.to)<0){removeArrow(a,true);continue;}a.path=anyPath(a.base,a.to);}
-      continue;
-    }
+    if(b.owner!==a.owner||b.type!=='M'||b.iso){removeArrow(a);continue;}
     if(a.kind==='heal'){
       const t=nodes[a.target];
-      if(t.owner!==a.owner||G.net.comp[a.owner][a.target]!==G.net.comp[a.owner][a.base]){removeArrow(a,true);continue;}
-      // job done: node full and nobody has hit it for a moment → release the beam (fast recharge)
-      if(t.hp>=T[t.type].hp-0.01&&(!t.covered||t.shield>=SHIELD_MAX-0.01)&&G.time-t.lastHit>1.5){removeArrow(a,true);continue;}
-      a.path=beamPath(a.owner,a.base,a.target,true);
-      if(!a.path){removeArrow(a,true);continue;}
-      if(!hits.has(a.target))hits.set(a.target,[]);
-      hits.get(a.target).push({p:a.owner,pow:basePower(b)});
-      continue;
+      a.path=t.owner===a.owner?beamPath(a.owner,a.base,a.target,true):null;
+      if(!a.path){removeArrow(a);continue;}
+      rein.set(t.id,(rein.get(t.id)||0)+b.power);continue;
     }
     while(a.target!=null&&nodes[a.target].owner===a.owner){a.queue.shift();a.target=a.queue[0];}
-    if(a.target==null||rangeTo(a.owner,a.base,a.target)<0){removeArrow(a,true);continue;}
-    a.path=beamPath(a.owner,a.base,a.target);
-    if(!a.path){removeArrow(a,true);continue;}
-    let pow=basePower(b);
-    if(nodes[a.target].owner<0)pow*=NEUTRAL_MULT;
-    if(!hits.has(a.target))hits.set(a.target,[]);
-    hits.get(a.target).push({p:a.owner,pow});
+    a.path=a.target==null?null:beamPath(a.owner,a.base,a.target,false);
+    if(!a.path){removeArrow(a);continue;}
+    a.src=a.path[a.path.length-2];
+    if(!atk.has(a.target))atk.set(a.target,[]);
+    atk.get(a.target).push(a);
   }
-  // Tug-of-war: every side's streams on a node are summed (×2.5 when 2+ of its bases
-  // converge). The strongest attacker pushes; the owner's reinforcement and every
-  // other attacker push back. Net > 0 damages the node, net < 0 recharges it.
-  for(const [tid,list] of hits){
-    const t=nodes[tid],byP={};
-    for(const h of list)(byP[h.p]=byP[h.p]||[]).push(h.pow);
-    const pw={};for(const p in byP)pw[p]=byP[p].reduce((s,v)=>s+v,0)*(byP[p].length>=2?CROSS_MULT:1);
-    const H=t.owner>=0&&pw[t.owner]?pw[t.owner]:0;
-    const atk=Object.keys(pw).map(Number).filter(p=>p!==t.owner).map(p=>({p,v:pw[p]})).sort((x,y)=>y.v-x.v);
-    const top=atk.length?atk[0].v:0,others=atk.slice(1).reduce((s,x)=>s+x.v,0);
-    const net=top-others-H;
-    t.tug={atk:top,def:others+H,p:atk.length?atk[0].p:-1,time:G.time};
-    if(net>0)damage(t,net*dt,atk[0].p);
-    else if(H>0)healNode(t,Math.min(H,-net)*dt);
+  // Friction: on every attacked node the strongest side pushes; resistance (towers),
+  // reinforcement, the owner's beams fired back along the same line and every other
+  // attacker push against it. The net decides direction and speed.
+  const touched=new Set();
+  for(const [tid,list] of atk){
+    const t=nodes[tid];if(!list.length)continue;
+    const by=new Map();
+    for(const a of list){const e=by.get(a.owner)||{pow:0,srcs:new Set()};e.pow+=nodes[a.base].power;e.srcs.add(a.src);by.set(a.owner,e);}
+    const sides=[...by.entries()].sort((x,y)=>y[1].pow-x[1].pow);
+    const [q,top]=sides[0];
+    let def=0;
+    if(t.owner>=0){
+      def+=t.resist+(rein.get(tid)||0);
+      for(const a of G.arrows)if(a.kind==='atk'&&a.owner===t.owner&&a.src===tid&&top.srcs.has(a.target))def+=nodes[a.base].power;
+    }
+    for(let i=1;i<sides.length;i++)def+=sides[i][1].pow;
+    const net=top.pow-def,tough=T[t.type].tough;
+    t.front={q,src:[...top.srcs][0],top:top.pow,def,net,time:G.time};
+    touched.add(tid);
+    if(net>0){
+      const d=net*K_CAP/tough*dt;
+      if(t.progBy!==q&&t.prog>0){t.prog-=d;if(t.prog<0){t.progBy=q;t.prog=-t.prog;}}
+      else{t.progBy=q;t.prog+=d;}
+      if(t.owner===G.human&&q!==G.human)threat(t,q);
+      if(t.progBy===q&&t.prog>=1)capture(t,q);
+    }else t.prog=Math.max(0,t.prog-(REGEN-net*K_CAP)/tough*dt);
   }
-  // regen, shields, isolation decay
-  let changed=false;
+  // recovery and isolation decay
   for(const n of nodes){
     if(n.flash>0)n.flash=Math.max(0,n.flash-dt*1.5);
-    if(n.owner<0){n.shield=0;if(G.time-n.lastHit>REGEN_DELAY)n.hp=Math.min(T.D.hp,n.hp+HP_REGEN*2*dt);continue;}
-    if(n.iso){
-      n.shield=0;n.hp-=DECAY*dt;
-      if(n.hp<=0){n.owner=-1;n.type='D';n.hp=T.D.hp;changed=true;G.fx.push({x:n.x,y:n.y,c:NEUTRAL,t:0});}
+    if(touched.has(n.id))continue;
+    if(n.owner>=0&&n.iso){
+      if(n.progBy!==-1){n.progBy=-1;n.prog=0;}
+      n.prog+=ISO_DECAY*dt;
+      if(n.prog>=1)capture(n,-1);
       continue;
     }
-    if(!n.covered)n.shield=0;
-    if(G.time-n.lastHit>REGEN_DELAY){
-      n.hp=Math.min(T[n.type].hp,n.hp+HP_REGEN*dt);
-      if(n.covered)n.shield=Math.min(SHIELD_MAX,n.shield+SHIELD_REGEN*dt);
-    }
+    if(n.prog>0)n.prog=Math.max(0,n.prog-(REGEN+(rein.get(n.id)||0)*K_CAP)/T[n.type].tough*dt);
   }
-  if(changed)computeNet();
-  // territory history (for AI "lost >30% in 20s")
   const cnt=counts();
-  players.forEach((pl,i)=>{pl.owned=cnt[i];pl.peak=Math.max(pl.peak,cnt[i]);});
-  if((G.histT-=dt)<=0){G.histT=1;for(const pl of players){pl.hist.push([G.time,pl.owned]);while(pl.hist.length&&G.time-pl.hist[0][0]>21)pl.hist.shift();}}
+  players.forEach((pl,i)=>{pl.owned=cnt[i];pl.peak=Math.max(pl.peak,cnt[i]);pl.bases=0;});
+  for(const n of nodes)if(n.owner>=0&&n.type==='M')players[n.owner].bases++;
   // AI
-  for(const pl of players)if(pl.alive&&pl.ai){
-    if((pl.aiT-=dt)<=0){pl.aiT=G.D.tick*(0.85+0.3*rand());aiTick(pl.id);}
-    if((pl.proxyT-=dt)<=0){pl.proxyT=5;aiProxy(pl.id);}
-  }
+  for(const pl of players)if(pl.alive&&pl.ai&&(pl.aiT-=dt)<=0){pl.aiT=G.D.tick*(0.85+0.3*rand());aiTick(pl.id,dt);}
   // eliminations / victory
-  for(const pl of players)if(pl.alive&&pl.owned===0){
+  for(const pl of players)if(pl.alive&&(pl.owned===0||(G.goal==='bases'&&pl.bases===0))){
     pl.alive=false;pl.elimAt=G.time;
-    G.arrows=G.arrows.filter(a=>a.owner!==pl.id&&a.toOwner!==pl.id);
+    for(const n of nodes)if(n.owner===pl.id){n.owner=-1;n.type='D';n.prog=0;n.progBy=-1;n.feed=-1;G.fx.push({x:n.x,y:n.y,c:NEUTRAL,t:0});}
+    G.arrows=G.arrows.filter(a=>a.owner!==pl.id);
+    computeNet();
     if(pl.id!==G.human&&G.human>=0)toast(NAMES[pl.id]+' eliminated');
   }
   const alive=players.filter(p=>p.alive);
@@ -529,145 +555,122 @@ function step(dt){
 }
 
 // ============================ AI ============================
-function perceive(p){
-  const pl=G.players[p],N=G.nodes.length,cnt=counts();
-  pl.shares=cnt.map(c=>c/N);
-  const past=Math.max(pl.owned,...pl.hist.filter(h=>G.time-h[0]<=20).map(h=>h[1]));
-  const lost=past>0?(past-pl.owned)/past:0;
-  pl.baseHit=G.arrows.some(a=>a.kind==='atk'&&a.owner!==p&&G.nodes[a.target]&&G.nodes[a.target].owner===p&&G.nodes[a.target].type==='M');
-  pl.state=(lost>0.3||pl.baseHit)?'survival':'expand';
-  // proximity: multi-source BFS from my territory
-  const dist=new Int16Array(N).fill(99),q=[];
-  for(const n of G.nodes)if(n.owner===p){dist[n.id]=0;q.push(n.id);}
-  for(let h=0;h<q.length;h++){const u=q[h];for(const v of G.adj[u])if(dist[v]===99){dist[v]=dist[u]+1;q.push(v);}}
-  pl.threat=[];pl.hegemon=-1;
-  for(let i=0;i<G.P;i++){
-    if(i===p||!G.players[i].alive){pl.threat[i]=0;continue;}
-    let md=99,bases=0;for(const n of G.nodes)if(n.owner===i){md=Math.min(md,dist[n.id]);if(n.type==='M')bases++;}
-    pl.threat[i]=0.5*pl.shares[i]+0.3*Math.min(1,bases/4)+0.2*(1/(1+Math.max(0,md-1)));
-    if(pl.shares[i]>0.4&&(pl.hegemon<0||pl.shares[i]>pl.shares[pl.hegemon]))pl.hegemon=i;
-  }
+function aiTick(p){
+  const pl=G.players[p];
+  aiBuild(p);
+  if(G.D.feeds&&(pl.feedT-=G.D.tick)<=0){pl.feedT=6;aiFeeds(p);}
+  aiTarget(p);
 }
-function aiTick(p){perceive(p);aiBuild(p);if(G.D.heat)aiHeat(p);aiTarget(p);}
+function valueOf(t){
+  if(t.owner<0)return 10;
+  return {D:10,F:9,E:18,M:G.goal==='bases'?70:30}[t.type]+Math.min(30,isoCount(t)*4);
+}
+// what side p has to overcome at t, besides other attackers
+function defenseOf(t,p){
+  let d=t.owner>=0?t.resist:0;
+  for(const a of G.arrows){
+    // rival attackers on the same node push against p too
+    if(a.kind==='atk'&&a.owner!==p&&a.owner!==t.owner&&a.target===t.id){d+=G.nodes[a.base].power;continue;}
+    if(t.owner<0||a.owner!==t.owner)continue;
+    if(a.kind==='heal'&&a.target===t.id)d+=G.nodes[a.base].power;
+    else if(a.kind==='atk'&&a.src===t.id&&G.nodes[a.target]&&G.nodes[a.target].owner===p)d+=G.nodes[a.base].power;
+  }
+  return d;
+}
+function ownPowOn(p,t,excl){let s=0;for(const a of G.arrows)if(a.kind==='atk'&&a.owner===p&&a.target===t.id&&a.base!==excl)s+=G.nodes[a.base].power;return s;}
 function aiBuild(p){
-  const pl=G.players[p],{nodes,adj}=G;
-  for(let k=0;k<G.D.builds;k++){
-    const cands=[],myM=nodes.filter(n=>n.owner===p&&n.type==='M').length;
+  const pl=G.players[p],D=G.D,{nodes,adj}=G;
+  const builds=D.builds+(pl.coins>120?2:0);
+  for(let k=0;k<builds;k++){
+    const mine=nodes.filter(n=>n.owner===p);
+    const myM=mine.filter(n=>n.type==='M').length,myE=mine.filter(n=>n.type==='E'&&!n.iso).length;
+    const myF=mine.filter(n=>n.type==='F').length,rich=pl.coins>90;
+    const cands=[];
+    const enemyAdj=n=>adj[n.id].some(v=>nodes[v].owner>=0&&nodes[v].owner!==p);
+    const ownNb=n=>adj[n.id].filter(v=>nodes[v].owner===p).length;
     if(myM===0){
-      const own=nodes.filter(n=>n.owner===p&&n.type!=='M');
-      if(!own.length)return;
-      own.sort((a,b)=>adj[b.id].filter(v=>nodes[v].owner===p).length-adj[a.id].filter(v=>nodes[v].owner===p).length);
-      cands.push({n:own[0],t:'M',u:999});
-    }else for(const n of nodes){
-      if(n.owner!==p||n.iso)continue;
-      const nb=adj[n.id].map(v=>nodes[v]);
-      const enemyAdj=nb.some(m=>m.owner>=0&&m.owner!==p),neutralAdj=nb.some(m=>m.owner<0);
-      const adjM=nb.some(m=>m.owner===p&&m.type==='M'),adjF=nb.some(m=>m.owner===p&&m.type==='F');
-      // Mother Base guard: shield an exposed base once enemies are within 2 hops
-      const mbNear=nb.find(m=>m.owner===p&&m.type==='M'&&!m.covered);
-      if((n.type==='D'||n.type==='E')&&mbNear&&adj[mbNear.id].some(v=>nodes[v].owner>=0&&nodes[v].owner!==p||adj[v].some(w=>nodes[w].owner>=0&&nodes[w].owner!==p)))
-        cands.push({n,t:'F',u:92});
+      const c=mine.slice().sort((a,b)=>ownNb(b)-ownNb(a))[0];
+      if(c)cands.push({n:c,t:'M',u:999});
+    }else for(const n of mine){
+      if(n.iso||n.type==='M')continue;
+      const en=enemyAdj(n),nearM=adj[n.id].some(v=>nodes[v].owner===p&&nodes[v].type==='M');
+      const hit=n.front&&G.time-n.front.time<1&&n.front.net>0;
       if(n.type==='D'){
-        if(enemyAdj)cands.push({n,t:'F',u:n.covered?30:70+(adjM?15:0)});
-        else cands.push({n,t:'E',u:50+(adjM?25:0)-(neutralAdj?10:0)});
-        // Economic safety + base expansion rules
-        if(pl.coins>30&&adjF&&pl.income-1>=1.5&&!adjM)cands.push({n,t:'M',u:58+(myM<2?20:0)});
-      }else if(n.type==='E'&&enemyAdj&&!n.covered&&pl.state==='survival')cands.push({n,t:'F',u:40});
+        // Energy: safe nodes first; frontier nodes only when covered by a tower or when rich
+        if(!en)cands.push({n,t:'E',u:50+(nearM?8:0)});
+        else if(!hit&&(n.resist>0||rich))cands.push({n,t:'E',u:34+(n.resist>0?8:0)});
+        if(D.towers&&en&&n.resist<2&&myF<0.35*mine.length)cands.push({n,t:'F',u:(nearM?74:40)+(hit?15:0)});
+        if((myE>=3*myM||rich)&&ownNb(n)>=2&&!nearM&&!hit)cands.push({n,t:'M',u:62+(en?-10:0)});
+      }else if(n.type==='E'&&D.towers&&en&&hit&&nearM&&n.resist<2)cands.push({n,t:'F',u:55});
     }
     if(!cands.length)return;
     cands.sort((a,b)=>b.u-a.u);
     const c=cands[0];
-    if(pl.coins<swapCost(c.n,c.t))return; // save up for best option
+    if(pl.coins<swapCost(c.n,c.t))return; // save up for the best option
     hotSwap(p,c.n,c.t);
   }
 }
-function aiHeat(p){
-  for(const a of G.arrows.slice()){
-    if(a.owner!==p||a.kind!=='atk')continue;
-    const b=G.nodes[a.base],t=G.nodes[a.target];
-    if(b.charge<0.15&&t&&t.hp/T[t.type].hp>0.5)removeArrow(a,true);
+// Grandmaster: pour every Energy node into the base that carries the main attack
+function aiFeeds(p){
+  const {nodes}=G;let spear=null,sv=-1;
+  for(const b of nodes){
+    if(b.owner!==p||b.type!=='M'||b.iso)continue;
+    const a=arrowOf(b.id);const v=a?(a.kind==='heal'?40:valueOf(nodes[a.target])):0;
+    if(v>sv||(v===sv&&spear&&b.power>spear.power)){sv=v;spear=b;}
   }
-}
-function scoreTarget(p,b,t,r){
-  const pl=G.players[p],D=G.D;let s;
-  if(t.owner<0){s=(r<=2?60:40)-t.hp*0.5;}
-  else{
-    const q=t.owner;s=20;
-    if(D.cut){const ic=isoCount(t);if(ic>=2)s=Math.max(s,100+ic*2);}
-    if(G.arrows.some(a=>a.kind==='atk'&&a.owner===q&&a.base===t.id&&G.nodes[a.target].owner===p&&G.nodes[a.target].type!=='D'))s=Math.max(s,85);
-    if(D.cross&&G.arrows.some(a=>a.kind==='atk'&&a.owner===p&&a.base!==b.id&&a.target===t.id))s=Math.max(s,80);
-    if((t.type==='E'||t.type==='D')&&t.shield<=0.5)s=Math.max(s,45+(t.type==='E'?8:0));
-    s-=(t.hp+t.shield)*0.8;
-    s+=15*(pl.threat[q]||0);
-    if(pl.hegemon===q)s+=15;
-    if(t.type==='M')s+=10;
-  }
-  return s-r*2;
+  if(!spear)return;
+  for(const e of nodes)if(e.owner===p&&e.type==='E'&&e.feed!==spear.id&&feedTarget(e,spear)>=0)e.feed=spear.id;
+  computeNet();
 }
 function aiTarget(p){
   const {nodes}=G,D=G.D;
+  const threatened=nodes.filter(n=>n.owner===p&&n.front&&G.time-n.front.time<0.5&&n.front.net>0);
   for(const b of nodes){
-    if(b.owner!==p||b.type!=='M')continue;
+    if(b.owner!==p||b.type!=='M'||b.iso)continue;
     const cur=arrowOf(b.id);
-    if(cur&&(cur.kind==='proxy'||cur.kind==='heal'))continue;
-    if(b.cool>0||(!cur&&b.charge<0.45))continue;
-    let best=null,bs=-1e9;
+    let best=null,bs=0,kind='atk';
     for(const t of nodes){
       if(t.owner===p)continue;
-      const r=rangeTo(p,b.id,t.id,D.hops);if(r<0)continue;
-      const s=scoreTarget(p,b,t,r);if(s>bs){bs=s;best=t;}
+      if(t.owner>=0&&G.time<D.peace)continue;
+      const path=beamPath(p,b.id,t.id,false);if(!path)continue;
+      const pow=b.power+(D.combine?ownPowOn(p,t,b.id):0);
+      const net=pow-defenseOf(t,p);
+      if(net<=0)continue;
+      const time=T[t.type].tough*(1-(t.progBy===p?t.prog:0))/(net*K_CAP);
+      let s=valueOf(t)/(time+2)-path.length*0.2;
+      if(cur&&cur.kind==='atk'&&cur.target===t.id)s*=1.3;
+      if(s>bs){bs=s;best=t;kind='atk';}
     }
-    // Reinforce (Tactician+): stream energy into a key node that is losing a tug-of-war
-    if(D.cut){
-      const comp=G.net.comp[p];let hb=null,hs=-1e9;
-      for(const t of nodes){
-        if(t.owner!==p||t.id===b.id||comp[t.id]<0||comp[t.id]!==comp[b.id])continue;
-        if(!G.arrows.some(a=>a.kind==='atk'&&a.owner!==p&&a.target===t.id))continue;
-        if(G.arrows.some(a=>a.kind==='heal'&&a.owner===p&&a.target===t.id))continue;
-        const key=t.type!=='D'||isoCount(t)>=2;if(!key)continue;
-        const losing=t.tug&&t.tug.atk>t.tug.def;
-        const s=90+(t.type==='M'?12:0)+(losing?8:0)-(t.hp/T[t.type].hp)*10;
-        if(s>hs){hs=s;hb=t;}
+    for(const v of threatened){
+      const imp=v.type==='M'?(G.goal==='bases'?90:40):v.type==='E'?22:8+isoCount(v)*4;
+      let s=imp/4;
+      if(v.id===b.id){
+        // the base itself is hit: fire straight back along the same line
+        const src=nodes[v.front.src];
+        if(src&&src.owner>=0&&src.owner!==p&&beamPath(p,b.id,src.id,false)){
+          if(cur&&cur.target===src.id)s*=1.3;
+          if(s>bs){bs=s;best=src;kind='atk';}
+        }
+        continue;
       }
-      if(hb&&hs>bs&&(!cur||hs>scoreTarget(p,b,nodes[cur.target],1)+10)){reinforce(p,b.id,hb.id);continue;}
+      if(!beamPath(p,b.id,v.id,true))continue;
+      if(cur&&cur.kind==='heal'&&cur.target===v.id)s*=1.3;
+      if(s>bs){bs=s;best=v;kind='heal';}
+    }
+    // siege (Grandmaster): nothing to take alone → start a joint attack that all bases together can win
+    if(!best&&D.siege){
+      for(const t of nodes){
+        if(t.owner===p||(t.owner>=0&&G.time<D.peace)||!beamPath(p,b.id,t.id,false))continue;
+        let all=0;for(const m of nodes)if(m.owner===p&&m.type==='M'&&!m.iso&&beamPath(p,m.id,t.id,false))all+=m.power;
+        if(all-defenseOf(t,p)<=0)continue;
+        const s=valueOf(t)+(cur&&cur.target===t.id?10:0);
+        if(s>bs){bs=s;best=t;kind='atk';}
+      }
     }
     if(!best)continue;
-    if(cur){
-      if(cur.target===best.id)continue;
-      const ct=nodes[cur.target];
-      if(ct&&ct.owner!==p&&bs<scoreTarget(p,b,ct,1)+25)continue;
-    }
-    fire(p,b.id,[best.id]);
+    if(cur&&cur.target===best.id&&cur.kind===kind)continue;
+    if(kind==='heal')reinforce(p,b.id,best.id);else fire(p,b.id,[best.id]);
   }
-}
-function aiProxy(p){
-  const D=G.D;if(G.P<3||!D.proxy)return;
-  perceive(p);
-  const pl=G.players[p],sh=pl.shares;
-  const ex=G.arrows.find(a=>a.kind==='proxy'&&a.owner===p);
-  if(ex){
-    const L=pl.proxyLeader;
-    if(L<0||sh[L]<0.33||sh[ex.toOwner]>0.38||pl.baseHit||pl.coins<12)removeArrow(ex,true);
-    return;
-  }
-  const L=pl.hegemon;if(L<0||pl.coins<12)return;
-  const myB=G.nodes.filter(n=>n.owner===p&&n.type==='M');if(!myB.length)return;
-  const noPath=!myB.some(b=>G.nodes.some(t=>t.owner===L&&rangeTo(p,b.id,t.id)>=0));
-  const trig=D.proxy===1?pl.state==='survival':(pl.state==='survival'||noPath||pl.income>=2);
-  if(!trig)return;
-  let best=null;
-  for(const m of G.nodes){
-    const q=m.owner;
-    if(m.type!=='M'||q<0||q===p||q===L||!G.players[q].alive||sh[q]>0.38)continue;
-    if(borderDist(p,m.id)<0)continue;
-    const attacking=G.arrows.some(a=>a.kind==='atk'&&a.owner===q&&G.nodes[a.target].owner===L);
-    const borders=G.nodes.some(n=>n.owner===q&&G.adj[n.id].some(v=>G.nodes[v].owner===L));
-    if(attacking||borders){best=m;if(attacking)break;}
-  }
-  if(!best)return;
-  const b=myB.filter(b=>b.cool<=0&&b.charge>0.3).sort((x,y)=>(arrowOf(x.id)?1:0)-(arrowOf(y.id)?1:0))[0];
-  if(!b)return;
-  if(!support(p,b.id,best.id))pl.proxyLeader=L;
 }
 
 // ============================ RENDERING ============================
@@ -688,7 +691,7 @@ function layout(){
   DPR=Math.min(2.5,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   const top=$('top').getBoundingClientRect().bottom,bot=H-$('bottom').getBoundingClientRect().top;
-  const ah=H-top-bot;CX=W/2;CY=top+ah/2;BS=Math.min(W*0.46,ah*0.44);
+  const ah=H-top-bot;CX=W/2;CY=top+ah/2;BS=Math.min(W*0.465,ah*0.475/ASPECT);
   grid=document.createElement('canvas');grid.width=cv.width;grid.height=cv.height;
   const g=grid.getContext('2d');g.scale(DPR,DPR);g.strokeStyle='rgba(70,110,170,0.07)';g.lineWidth=1;
   for(let x=(W/2)%28;x<W;x+=28){g.beginPath();g.moveTo(x+.5,0);g.lineTo(x+.5,H);g.stroke();}
@@ -697,123 +700,91 @@ function layout(){
   vg.addColorStop(0,'rgba(20,40,80,0.18)');vg.addColorStop(1,'rgba(0,0,0,0.5)');g.fillStyle=vg;g.fillRect(0,0,W,H);
 }
 const SX=n=>CX+cam.x+n.x*BS*cam.z, SY=n=>CY+cam.y+n.y*BS*cam.z;
-const NR=()=>{const b=Math.max(9,Math.min(17,BS*0.058))*Math.pow(cam.z,0.55);return G&&G.sp?Math.max(6,Math.min(b,G.sp*BS*cam.z*0.34)):b;};
+const NR=()=>{const b=Math.max(9,Math.min(16,BS*0.055))*Math.pow(cam.z,0.55);return G&&G.sp?Math.max(6,Math.min(b,G.sp*BS*cam.z*0.3)):b;};
 function colOf(o){return o<0?NEUTRAL:COLORS[o];}
+const lerp=(a,b,k)=>a+(b-a)*k;
 
 function drawPoly(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);}
+// point at distance d along a polyline
+function along(pts,segs,d){
+  let i=0;while(i<segs.length-1&&d>segs[i]){d-=segs[i];i++;}
+  const a=pts[i],b=pts[i+1],k=segs[i]?clamp(d/segs[i],0,1):0;
+  return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,Math.atan2(b[1]-a[1],b[0]-a[0])];
+}
+function segLens(pts){const s=[];let t=0;for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);s.push(L);t+=L;}return [s,t];}
+// where the friction point sits on the line src → t (0 = at src, 1 = at t)
+function frontK(srcId,t,q){
+  const u=G.nodes[srcId],pt=t.progBy===q?t.prog:0,pu=t.owner>=0&&u&&u.progBy===t.owner?u.prog:0;
+  return clamp(0.5+0.5*(pt-pu),0.04,0.96);
+}
 function render(){
-  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   ctx.fillStyle='#05070E';ctx.fillRect(0,0,W,H);
   if(grid)ctx.drawImage(grid,0,0,W,H);
   if(!G)return;
-  const {nodes,adj}=G,r=NR(),now=G.time;
-  // ring guides
-  ctx.strokeStyle='rgba(80,110,160,0.07)';ctx.lineWidth=1;
-  for(const rr of G.radii){ctx.beginPath();ctx.arc(CX+cam.x,CY+cam.y,rr*BS*cam.z,0,Math.PI*2);ctx.stroke();}
+  const {nodes,adj}=G,r=NR(),now=G.time,gt=now/TEMPO;
   // pipes
   ctx.lineCap='round';
   for(const n of nodes)for(const v of adj[n.id]){
     if(v<n.id)continue;const m=nodes[v];
     const same=n.owner>=0&&n.owner===m.owner;
     ctx.strokeStyle=same?colOf(n.owner):'#1b2338';
-    ctx.globalAlpha=same?(n.iso||m.iso?0.25:0.45):1;ctx.lineWidth=same?3:2.2;
+    ctx.globalAlpha=same?(n.iso||m.iso?0.22:0.4):1;ctx.lineWidth=same?3:2.2;
     ctx.beginPath();ctx.moveTo(SX(n),SY(n));ctx.lineTo(SX(m),SY(m));ctx.stroke();
   }
   ctx.globalAlpha=1;
-  // Energy → Mother Base power links: bright pulsing pipe with sparks flowing into the base
-  const gt=now/TEMPO;
+  // Energy → Mother Base feeds: a bright line along the network path with dots flowing into the base
   for(const e of nodes){
-    if(e.type!=='E'||e.owner<0||e.iso)continue;
-    for(const v of adj[e.id]){
-      const m=nodes[v];if(m.owner!==e.owner||m.type!=='M')continue;
-      const x1=SX(e),y1=SY(e),x2=SX(m),y2=SY(m),c=COLORS[e.owner];
-      ctx.strokeStyle=c;ctx.lineWidth=7;ctx.globalAlpha=0.18+0.1*Math.sin(gt*4);
-      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-      ctx.lineWidth=3.5;ctx.globalAlpha=0.9;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-      ctx.fillStyle='#ffffff';
-      for(let k=0;k<3;k++){const f=((gt*0.8+k/3)%1);ctx.globalAlpha=Math.sin(f*Math.PI);
-        ctx.beginPath();ctx.arc(x1+(x2-x1)*f,y1+(y2-y1)*f,2.2,0,Math.PI*2);ctx.fill();}
+    if(!e.fpath||e.owner<0)continue;
+    const pts=e.fpath.map(i=>[SX(nodes[i]),SY(nodes[i])]),c=COLORS[e.owner];
+    const [segs,tot]=segLens(pts);if(tot<1)continue;
+    ctx.strokeStyle=c;ctx.lineWidth=5;ctx.globalAlpha=0.13;drawPoly(pts);ctx.stroke();
+    ctx.lineWidth=1.6;ctx.globalAlpha=0.7;drawPoly(pts);ctx.stroke();
+    const gap=22,off=(gt*34+e.id*7)%gap;
+    for(let d=off;d<tot;d+=gap){
+      const [x,y]=along(pts,segs,d),f=d/tot;
+      ctx.globalAlpha=0.35+0.65*Math.sin(Math.PI*Math.min(1,f*1.15));
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();
     }
   }
   ctx.globalAlpha=1;
-  // glows (luminance energy feedback)
+  // glows
   ctx.globalCompositeOperation='lighter';
   for(const n of nodes){
     if(n.owner<0)continue;
-    let a=0.12+0.55*n.lum;if(n.iso)a=0.12+0.1*Math.sin(now*14+n.id);
-    const s=r*(2.6+2.4*n.lum);
+    let a=0.12+0.5*n.lum;if(n.iso)a=0.1+0.08*Math.sin(now*14+n.id);
+    const s=r*(2.4+2.4*n.lum);
     ctx.globalAlpha=a;ctx.drawImage(glow(COLORS[n.owner]),SX(n)-s,SY(n)-s,s*2,s*2);
   }
-  ctx.globalAlpha=1;
-  // beams
-  const tcount={},labels=[];
-  for(const a of G.arrows){
-    if(!a.path)continue;
-    const pts=a.path.map(i=>[SX(nodes[i]),SY(nodes[i])]),c=COLORS[a.owner];
-    if(a.kind==='proxy'){
-      const c2=COLORS[a.toOwner];
-      ctx.lineWidth=9;ctx.globalAlpha=0.18;ctx.strokeStyle=c;drawPoly(pts);ctx.stroke();
-      ctx.globalAlpha=1;ctx.lineWidth=3.2;ctx.setLineDash([9,9]);
-      ctx.lineDashOffset=-now/TEMPO*40;ctx.strokeStyle=c;drawPoly(pts);ctx.stroke();
-      ctx.lineDashOffset=-now/TEMPO*40+9;ctx.strokeStyle=c2;drawPoly(pts);ctx.stroke();
-      ctx.setLineDash([]);
-      continue;
-    }
-    if(a.kind!=='heal'){const key=a.owner+':'+a.target;tcount[key]=(tcount[key]||0)+1;}
-    // boosted beams (adjacent Energy +40% each, Proxy support +35%) are thicker and brighter
-    const b=nodes[a.base],eb=energyAdj(b),emp=empowered(a.base);
-    const boost=eb*ENERGY_BOOST+(emp?PROXY_BOOST:0);
-    ctx.strokeStyle=c;ctx.lineWidth=10+10*boost;ctx.globalAlpha=0.16+0.1*Math.min(boost,1);drawPoly(pts);ctx.stroke();
-    ctx.lineWidth=3+2.5*boost;ctx.globalAlpha=0.9;drawPoly(pts);ctx.stroke();
-    if(boost>0){ctx.strokeStyle='#ffffff';ctx.lineWidth=1+boost;ctx.globalAlpha=0.55;drawPoly(pts);ctx.stroke();}
-    const heal=a.kind==='heal';
-    drawChevrons(pts,r,heal?'#9dff8a':'#ffffff');
-    if(boost>0)labels.push({b,c,txt:'+'+Math.round(boost*100)+'%'+(eb?' ⚡':'')});
-    // impact sparkle (green for reinforcement)
-    const t=nodes[a.target];ctx.globalAlpha=0.5+0.4*Math.sin(now/TEMPO*15);
-    const s=r*2.2;ctx.drawImage(glow(heal?'#39FF14':c),SX(t)-s,SY(t)-s,s*2,s*2);
-  }
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  // crossfire markers
-  for(const k in tcount)if(tcount[k]>=2){
-    const [p,t]=k.split(':').map(Number),n=nodes[t];
-    ctx.strokeStyle=COLORS[p];ctx.lineWidth=2;ctx.globalAlpha=0.8;
-    const rr=r*(1.9+0.3*Math.sin(now*12));
-    ctx.beginPath();ctx.arc(SX(n),SY(n),rr,0,Math.PI*2);ctx.stroke();
-    ctx.font='700 11px Rajdhani,sans-serif';ctx.fillStyle=COLORS[p];ctx.textAlign='center';ctx.fillText('×2.5',SX(n),SY(n)-rr-4);
+  // beams: width grows with the base's power; attack beams stop at the friction point
+  for(const a of G.arrows){
+    if(!a.path||a.path.length<2)continue;
+    const b=nodes[a.base],c=COLORS[a.owner],heal=a.kind==='heal';
+    const pts=a.path.map(i=>[SX(nodes[i]),SY(nodes[i])]);
+    if(!heal){
+      const t=nodes[a.target],k=frontK(a.src,t,a.owner),L=pts.length;
+      pts[L-1]=[lerp(pts[L-2][0],pts[L-1][0],k),lerp(pts[L-2][1],pts[L-1][1],k)];
+    }
+    const w=Math.min(10,2.5+1.3*(b.power-1));
+    ctx.strokeStyle=c;ctx.lineWidth=w*3;ctx.globalAlpha=0.14;drawPoly(pts);ctx.stroke();
+    ctx.lineWidth=w;ctx.globalAlpha=0.9;drawPoly(pts);ctx.stroke();
+    if(b.power>1){ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,w*0.3);ctx.globalAlpha=0.5;drawPoly(pts);ctx.stroke();}
+    drawChevrons(pts,r,heal?'#9dff8a':'#ffffff',heal);
+    if(heal){const t=nodes[a.target];ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.5+0.4*Math.sin(gt*15);
+      const s=r*2.2;ctx.drawImage(glow('#39FF14'),SX(t)-s,SY(t)-s,s*2,s*2);ctx.globalCompositeOperation='source-over';}
   }
   ctx.globalAlpha=1;
   // nodes
   for(const n of nodes)drawNode(n,r,now);
-  // tug-of-war bar on contested nodes: attacker's stream vs everything pushing back
-  for(const n of nodes){
-    const tg=n.tug;if(!tg||G.time-tg.time>0.15||tg.atk<=0||tg.def<=0)continue;
-    const w=r*3.2,h=5,x=SX(n)-w/2,y=SY(n)+r*1.3+8,k=tg.atk/(tg.atk+tg.def);
-    ctx.globalAlpha=0.95;ctx.fillStyle='#070b16';ctx.fillRect(x-1.5,y-1.5,w+3,h+3);
-    ctx.fillStyle=COLORS[tg.p];ctx.fillRect(x,y,w*k,h);
-    ctx.fillStyle=n.owner>=0?COLORS[n.owner]:'#c7cfe6';ctx.fillRect(x+w*k,y,w*(1-k),h);
-    ctx.fillStyle='#ffffff';ctx.fillRect(x+w/2-0.5,y-2,1,h+4);ctx.globalAlpha=1;
+  // friction points (one per contested line; the side with the higher net wins the label)
+  const fr=new Map();
+  for(const t of nodes){
+    const f=t.front;if(!f||G.time-f.time>0.2||f.src==null||f.src<0)continue;
+    const key=Math.min(t.id,f.src)+':'+Math.max(t.id,f.src),o=fr.get(key);
+    if(!o||f.net>o.f.net)fr.set(key,{t,f});
   }
-  // beam power labels next to the firing base
-  ctx.font='800 12px Rajdhani,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const l of labels){
-    const x=SX(l.b),y=SY(l.b)-r*1.28-16,w=ctx.measureText(l.txt).width+10;
-    ctx.globalAlpha=0.85;ctx.fillStyle='#070b16';ctx.strokeStyle=l.c;ctx.lineWidth=1.2;
-    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,y-8,w,16,8);else ctx.rect(x-w/2,y-8,w,16);ctx.fill();ctx.stroke();
-    ctx.globalAlpha=1;ctx.fillStyle=l.c;ctx.fillText(l.txt,x,y+0.5);
-  }
-  ctx.textBaseline='alphabetic';
-  // floating damage numbers (blue = absorbed by shield)
-  const rnow=performance.now();
-  G.floats=(G.floats||[]).filter(f=>rnow-f.born<1000);
-  ctx.font='800 13px Rajdhani,sans-serif';ctx.textAlign='center';
-  for(const f of G.floats){
-    const k=(rnow-f.born)/1000,x=CX+cam.x+f.x*BS*cam.z+f.dx,y=CY+cam.y+f.y*BS*cam.z-r-6-k*26;
-    ctx.globalAlpha=k<0.7?1:(1-k)/0.3;
-    ctx.lineWidth=3;ctx.strokeStyle='#05070E';ctx.strokeText(f.txt,x,y);
-    ctx.fillStyle=f.col;ctx.fillText(f.txt,x,y);
-  }
-  ctx.globalAlpha=1;
+  for(const {t,f} of fr.values())drawFriction(t,f,r);
   // fx
   for(const f of G.fx){
     f.t+=1/60;const k=f.t/0.6;
@@ -821,24 +792,49 @@ function render(){
     ctx.beginPath();ctx.arc(CX+cam.x+f.x*BS*cam.z,CY+cam.y+f.y*BS*cam.z,r*(1+k*2.2),0,Math.PI*2);ctx.stroke();
   }
   G.fx=G.fx.filter(f=>f.t<0.6);ctx.globalAlpha=1;
-  // drag preview
   if(drag&&drag.moved)drawDrag(r);
-  // peripheral threat glow
   drawThreats(r);
 }
-// white chevrons flowing along a beam toward its target (direction of attack)
-function drawChevrons(pts,r,col='#ffffff'){
-  const segs=[];let total=0;
-  for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(L);total+=L;}
-  const gap=20,end=total-r*1.1,off=(G.time/TEMPO*70)%gap; // follows game speed: slower when slowed, frozen when paused
+function drawFriction(t,f,r){
+  const u=G.nodes[f.src],k=frontK(f.src,t,f.q);
+  const x=lerp(SX(u),SX(t),k),y=lerp(SY(u),SY(t),k),ca=COLORS[f.q],cd=t.owner>=0?COLORS[t.owner]:'#c7cfe6';
+  const pulse=0.5+0.5*Math.sin(G.time/TEMPO*18);
+  ctx.globalCompositeOperation='lighter';
+  const s=r*(1.5+0.4*pulse+Math.min(1,Math.abs(f.net)*0.25));
+  ctx.globalAlpha=0.9;ctx.drawImage(glow(ca),x-s,y-s,s*2,s*2);
+  ctx.globalAlpha=0.6;ctx.drawImage(glow(cd),x-s*0.7,y-s*0.7,s*1.4,s*1.4);
+  ctx.globalCompositeOperation='source-over';
+  // sparks across the line
+  const ang=Math.atan2(SY(t)-SY(u),SX(t)-SX(u))+Math.PI/2;
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.globalAlpha=0.8;
+  for(let i=0;i<3;i++){const j=(Math.sin(G.time/TEMPO*31+i*2.1))*r*0.9;
+    ctx.beginPath();ctx.moveTo(x+Math.cos(ang)*j-Math.cos(ang+1.2)*3,y+Math.sin(ang)*j-Math.sin(ang+1.2)*3);
+    ctx.lineTo(x+Math.cos(ang)*j+Math.cos(ang+1.2)*3,y+Math.sin(ang)*j+Math.sin(ang+1.2)*3);ctx.stroke();}
+  ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,3.6,0,Math.PI*2);ctx.fill();
+  // "attack : defence" label
+  const fmt=v=>String(Math.round(v*10)/10);
+  const A=fmt(f.top),Dv=fmt(f.def);
+  ctx.font='800 12px Orbitron,sans-serif';ctx.textBaseline='middle';
+  const wa=ctx.measureText(A).width,wc=ctx.measureText(' : ').width,wd=ctx.measureText(Dv).width,w=wa+wc+wd+12;
+  const lx=x-w/2,ly=y-r-12;
+  ctx.globalAlpha=0.88;ctx.fillStyle='#070b16';ctx.strokeStyle=f.net>0?ca:cd;ctx.lineWidth=1.2;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx,ly-9,w,18,9);else ctx.rect(lx,ly-9,w,18);ctx.fill();ctx.stroke();
+  ctx.globalAlpha=1;ctx.textAlign='left';
+  ctx.fillStyle=ca;ctx.fillText(A,lx+6,ly+0.5);
+  ctx.fillStyle='#8899bb';ctx.fillText(' : ',lx+6+wa,ly+0.5);
+  ctx.fillStyle=cd;ctx.fillText(Dv,lx+6+wa+wc,ly+0.5);
+  ctx.textBaseline='alphabetic';ctx.textAlign='center';
+}
+// chevrons flowing along a beam toward its target; speed follows game speed
+function drawChevrons(pts,r,col,toCenter){
+  const [segs,total]=segLens(pts);
+  const gap=20,end=total-(toCenter?r*1.1:2),off=(G.time/TEMPO*70)%gap;
   ctx.fillStyle=col;ctx.globalAlpha=0.9;
-  const at=d=>{let i=0;while(i<segs.length-1&&d>segs[i]){d-=segs[i];i++;}
-    const a=pts[i],b=pts[i+1],k=segs[i]?d/segs[i]:0;return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,Math.atan2(b[1]-a[1],b[0]-a[0])];};
   const chev=(x,y,ang,s)=>{const c=Math.cos(ang),sn=Math.sin(ang);
     ctx.beginPath();ctx.moveTo(x+c*s,y+sn*s);ctx.lineTo(x-c*s*0.7-sn*s*0.8,y-sn*s*0.7+c*s*0.8);
     ctx.lineTo(x-c*s*0.2,y-sn*s*0.2);ctx.lineTo(x-c*s*0.7+sn*s*0.8,y-sn*s*0.7-c*s*0.8);ctx.closePath();ctx.fill();};
-  for(let d=r*1.4+off;d<end-6;d+=gap){const [x,y,ang]=at(d);chev(x,y,ang,4);}
-  if(end>0){const [x,y,ang]=at(end);ctx.globalAlpha=1;chev(x,y,ang,7);}
+  for(let d=r*1.5+off;d<end-6;d+=gap){const [x,y,ang]=along(pts,segs,d);chev(x,y,ang,4);}
+  ctx.globalAlpha=1;
 }
 // watchtower icon for Defense nodes
 function drawTower(x,y,s){
@@ -848,46 +844,51 @@ function drawTower(x,y,s){
   ctx.beginPath();ctx.rect(...P(-0.58,-0.42),1.16*s,0.4*s);ctx.stroke();
   ctx.beginPath();L([-0.38,-0.02],[-0.72,0.95]);L([0.38,-0.02],[0.72,0.95]);L([-0.5,0.32],[0.6,0.95]);L([0.5,0.32],[-0.6,0.95]);L([-0.9,0.95],[0.9,0.95]);ctx.stroke();
 }
-// attack turret icon for Mother Bases: rotates toward its target
-function drawTurret(n,x,y,rr,firing){
+// Mother Base: big power number in the middle, an arrowhead outside the ring aims at its target
+function drawBase(n,x,y,rr,c){
   let tx,ty;const a=arrowOf(n.id);
-  if(a){const t=G.nodes[a.kind==='proxy'?a.to:a.target];if(t){tx=t.x;ty=t.y;}}
+  if(a){const t=G.nodes[a.target];if(t){tx=t.x;ty=t.y;}}
   if(tx===undefined){let bd=1e9;for(const m of G.nodes)if(m.owner!==n.owner){const d=(m.x-n.x)**2+(m.y-n.y)**2+(m.owner<0?0.15:0);if(d<bd){bd=d;tx=m.x;ty=m.y;}}}
-  const want=tx===undefined?n.a:Math.atan2(ty-n.y,tx-n.x);
+  const want=tx===undefined?-Math.PI/2:Math.atan2(ty-n.y,tx-n.x);
   if(n.aim===undefined)n.aim=want;
   let dA=want-n.aim;while(dA>Math.PI)dA-=2*Math.PI;while(dA<-Math.PI)dA+=2*Math.PI;n.aim+=dA*0.12;
-  const c=Math.cos(n.aim),s=Math.sin(n.aim),px=-s,py=c;
-  const w=rr*0.22,L0=rr*0.15,L1=rr*1.2;
-  ctx.strokeStyle='#070b16';ctx.lineWidth=2.5;ctx.lineJoin='round';
-  // barrel
-  ctx.beginPath();ctx.moveTo(x+c*L0+px*w,y+s*L0+py*w);ctx.lineTo(x+c*L1+px*w,y+s*L1+py*w);
-  ctx.lineTo(x+c*L1-px*w,y+s*L1-py*w);ctx.lineTo(x+c*L0-px*w,y+s*L0-py*w);ctx.closePath();ctx.stroke();ctx.fill();
-  // arrowhead past the ring, outlined so it reads over the charge ring
-  const h0=rr*1.12,h1=rr*1.85,hw=rr*0.55;
-  ctx.beginPath();ctx.moveTo(x+c*h1,y+s*h1);ctx.lineTo(x+c*h0+px*hw,y+s*h0+py*hw);ctx.lineTo(x+c*(h0+rr*0.18),y+s*(h0+rr*0.18));ctx.lineTo(x+c*h0-px*hw,y+s*h0-py*hw);ctx.closePath();ctx.stroke();ctx.fill();
-  // hub
-  ctx.beginPath();ctx.arc(x,y,rr*0.42,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#070b16';ctx.beginPath();ctx.arc(x,y,rr*0.16,0,Math.PI*2);ctx.fill();
-  if(firing){ctx.globalAlpha=0.6+0.4*Math.sin(G.time/TEMPO*16);ctx.drawImage(glow('#ffffff'),x+c*h1-rr*0.5,y+s*h1-rr*0.5,rr,rr);ctx.globalAlpha=1;}
+  const co=Math.cos(n.aim),s=Math.sin(n.aim),px=-s,py=co;
+  const h0=rr+2,h1=rr+rr*0.72,hw=rr*0.42;
+  ctx.fillStyle=c;ctx.strokeStyle='#070b16';ctx.lineWidth=2;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(x+co*h1,y+s*h1);ctx.lineTo(x+co*h0+px*hw,y+s*h0+py*hw);ctx.lineTo(x+co*(h0+rr*0.16),y+s*(h0+rr*0.16));ctx.lineTo(x+co*h0-px*hw,y+s*h0-py*hw);ctx.closePath();ctx.stroke();ctx.fill();
+  if(a&&a.kind==='atk'){ctx.globalAlpha=0.6+0.4*Math.sin(G.time/TEMPO*16);ctx.drawImage(glow('#ffffff'),x+co*h1-rr*0.45,y+s*h1-rr*0.45,rr*0.9,rr*0.9);ctx.globalAlpha=1;}
+  ctx.strokeStyle=c;ctx.globalAlpha=0.45;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,rr*0.78,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  const fs=Math.max(10,Math.round(rr*(n.power>=10?0.8:1.02)));
+  ctx.font=`800 ${fs}px Orbitron,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=3;ctx.strokeStyle='#070b16';ctx.strokeText(n.power,x,y+1);
+  ctx.fillStyle='#ffffff';ctx.shadowColor=c;ctx.shadowBlur=8;ctx.fillText(n.power,x,y+1);ctx.shadowBlur=0;
+  ctx.textBaseline='alphabetic';
 }
 function drawNode(n,r,now){
   const x=SX(n),y=SY(n),c=colOf(n.owner),own=n.owner>=0;
-  const rr=n.type==='M'?r*1.28:n.type==='F'?r*1.1:r;
+  const rr=n.type==='M'?r*1.45:n.type==='F'?r*1.1:r;
   const isoBlink=n.iso&&Math.sin(now*14+n.id)>0;
   ctx.fillStyle='#070b16';ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();
-  // hp ring
-  const frac=clamp(n.hp/T[n.type].hp,0,1);
-  ctx.lineWidth=n.type==='M'?3.2:2.6;
-  ctx.strokeStyle=own?'rgba(255,255,255,0.08)':'#3a4566';ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.stroke();
-  if(own||frac<1){
-    ctx.strokeStyle=own?c:'#8b96b8';ctx.globalAlpha=isoBlink?0.35:1;
-    ctx.beginPath();ctx.arc(x,y,rr,-Math.PI/2,-Math.PI/2+Math.PI*2*frac);ctx.stroke();ctx.globalAlpha=1;
+  // ring: owner colour; the part already pushed by an attacker shows in their colour
+  ctx.lineWidth=n.type==='M'?3.4:2.6;
+  ctx.strokeStyle=own?c:'#3a4566';ctx.globalAlpha=isoBlink?0.3:1;
+  ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  if(n.prog>0.005){
+    ctx.strokeStyle=n.progBy>=0?COLORS[n.progBy]:'#8b96b8';ctx.lineWidth+=1.2;
+    ctx.beginPath();ctx.arc(x,y,rr,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,n.prog));ctx.stroke();
   }
-  // danger: owned node under fire with low HP → pulsing red warning ring
-  if(own&&frac<0.4&&G.time-n.lastHit<0.6){
+  // danger: owned node more than half taken → pulsing red ring
+  if(own&&n.prog>0.5&&n.progBy!==n.owner&&n.front&&G.time-n.front.time<0.3){
     const pulse=0.5+0.5*Math.sin(performance.now()/90);
     ctx.strokeStyle='#FF3355';ctx.lineWidth=2.5;ctx.globalAlpha=0.5+0.5*pulse;
     ctx.beginPath();ctx.arc(x,y,rr+6+pulse*3,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  }
+  // resistance pips (one per tower covering this node)
+  if(n.resist>0){
+    ctx.strokeStyle='#cfefff';ctx.lineWidth=2;ctx.globalAlpha=0.85;
+    const k=Math.min(n.resist,8),seg=0.32,gap=0.14,a0=-Math.PI/2-(k*seg+(k-1)*gap)/2;
+    for(let i=0;i<k;i++){const a=a0+i*(seg+gap);ctx.beginPath();ctx.arc(x,y,rr+4.5,a,a+seg);ctx.stroke();}
+    ctx.globalAlpha=1;
   }
   // type icon
   ctx.fillStyle=own?c:'#55607e';ctx.strokeStyle=own?c:'#55607e';ctx.lineWidth=2;
@@ -895,47 +896,50 @@ function drawNode(n,r,now){
   if(n.type==='D'){ctx.beginPath();ctx.arc(x,y,rr*0.22,0,Math.PI*2);ctx.fill();}
   else if(n.type==='F')drawTower(x,y,rr*0.62);
   else if(n.type==='E'){ctx.beginPath();ctx.moveTo(x+ic*0.25,y-ic);ctx.lineTo(x-ic*0.55,y+ic*0.12);ctx.lineTo(x,y+ic*0.12);ctx.lineTo(x-ic*0.25,y+ic);ctx.lineTo(x+ic*0.55,y-ic*0.12);ctx.lineTo(x,y-ic*0.12);ctx.closePath();ctx.fill();}
-  else drawTurret(n,x,y,rr,own&&!!arrowOf(n.id));
-  // shield
-  if(n.shield>0.05){
-    ctx.strokeStyle='#cfefff';ctx.globalAlpha=0.25+0.6*n.shield/SHIELD_MAX;ctx.lineWidth=1.6;
-    ctx.beginPath();ctx.arc(x,y,rr+4,0,Math.PI*2*n.shield/SHIELD_MAX);ctx.stroke();ctx.globalAlpha=1;
-  }
-  // charge ring for Mother Bases
-  if(n.type==='M'&&own){
-    const R2=rr+(n.shield>0.05?8:5);
-    ctx.lineWidth=2.4;
-    if(n.cool>0){ctx.strokeStyle='#FF3355';ctx.setLineDash([3,4]);ctx.globalAlpha=0.9;ctx.beginPath();ctx.arc(x,y,R2,-Math.PI/2,-Math.PI/2+Math.PI*2*(n.cool/OVERHEAT));ctx.stroke();ctx.setLineDash([]);}
-    else{ctx.strokeStyle=n.charge<0.25?'#FF9E00':'#ffffff';ctx.globalAlpha=0.7;ctx.beginPath();ctx.arc(x,y,R2,-Math.PI/2,-Math.PI/2+Math.PI*2*n.charge);ctx.stroke();}
-    ctx.globalAlpha=1;
-    if(empowered(n.id)){ctx.strokeStyle='#ffffff';ctx.globalAlpha=0.5+0.3*Math.sin(now*8);ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,R2+4,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
-  }
-  if(n.flash>0){ctx.globalAlpha=n.flash;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,rr*0.9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  else drawBase(n,x,y,rr,c);
+  if(n.flash>0){ctx.globalAlpha=n.flash*0.8;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,rr*0.9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
   if(sel===n.id){ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,rr+11,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
 }
+function ring(n,r,col,txt){
+  ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(SX(n),SY(n),r+8,0,Math.PI*2);ctx.stroke();
+  if(txt){ctx.font='800 12px Rajdhani,sans-serif';ctx.fillStyle=col;ctx.textAlign='center';ctx.fillText(txt,SX(n),SY(n)-r-14);}
+}
 function drawDrag(r){
-  const p=G.human,c=COLORS[p],o=G.nodes[drag.origin],bid=pickBase(drag.origin);
+  const p=G.human,c=COLORS[p],o=G.nodes[drag.origin];
   const pts=[[SX(o),SY(o)],...drag.path.map(i=>[SX(G.nodes[i]),SY(G.nodes[i])]),[drag.x,drag.y]];
-  if(bid>=0&&bid!==drag.origin){
-    const bp=beamPath(p,bid,drag.origin);
-    if(bp){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.globalAlpha=0.45;ctx.setLineDash([3,5]);drawPoly(bp.map(i=>[SX(G.nodes[i]),SY(G.nodes[i])]));ctx.stroke();}
-    const b=G.nodes[bid];ctx.globalAlpha=0.9;ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();ctx.arc(SX(b),SY(b),r*1.28+10,0,Math.PI*2);ctx.stroke();
+  // Energy node dropped on a base / Energy node → re-route its feed
+  if(o.type==='E'&&!drag.path.length&&drag.own>=0&&'ME'.includes(G.nodes[drag.own].type)){
+    const m=G.nodes[drag.own],f=feedTarget(o,m);
+    ctx.strokeStyle=f>=0?'#FFE066':'#FF3355';ctx.lineWidth=2.5;ctx.globalAlpha=0.85;ctx.setLineDash([6,6]);ctx.lineDashOffset=-G.time*30;
+    drawPoly(pts);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    if(f>=0){
+      const b=G.nodes[f],k=b.feeders+(o.feed===f?0:1);
+      ring(m,r*1.3,'#FFE066','⚡ FEED → '+(1+netValue(k)));
+      if(f!==m.id)ring(b,r*1.3,'#FFE066');
+    }else ring(m,r,'#FF3355','✕ not connected');
+    return;
+  }
+  const bid=pickBase(drag.origin),b=bid>=0?G.nodes[bid]:null;
+  if(b&&bid!==drag.origin){
+    const bp=ownPath(p,bid,u=>u===drag.origin,true);
+    if(bp){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.globalAlpha=0.45;ctx.setLineDash([3,5]);drawPoly(bp.map(i=>[SX(G.nodes[i]),SY(G.nodes[i])]));ctx.stroke();ctx.setLineDash([]);}
+    ctx.globalAlpha=0.9;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(SX(b),SY(b),r*1.45+10,0,Math.PI*2);ctx.stroke();
   }
   ctx.strokeStyle=bid<0?'#FF3355':c;ctx.lineWidth=2.5;ctx.globalAlpha=0.8;ctx.setLineDash([8,6]);ctx.lineDashOffset=-G.time*30;
   drawPoly(pts);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
   drag.path.forEach((id,i)=>{
-    const n=G.nodes[id];const ok=bid>=0&&(i>0||rangeTo(p,bid,id)>=0||(G.P>=3&&n.type==='M'&&borderDist(p,id)>=0));
-    ctx.strokeStyle=ok?'#39FF14':'#FF3355';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(SX(n),SY(n),r+7,0,Math.PI*2);ctx.stroke();
-    ctx.font='700 12px Rajdhani,sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(i+1,SX(n)+r+8,SY(n)-r-4);
+    const n=G.nodes[id],ok=b&&(i>0||beamPath(p,bid,id,false));
+    ring(n,r,ok?'#39FF14':'#FF3355');
+    ctx.font='700 12px Rajdhani,sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(i+1,SX(n)+r+9,SY(n)-r-4);
+    if(i===0&&ok){
+      const net=b.power-defenseOf(n,p),tough=T[n.type].tough;
+      ctx.font='800 12px Rajdhani,sans-serif';ctx.fillStyle=net>0?'#39FF14':'#FF3355';
+      ctx.fillText(net>0?b.power+' vs '+defenseOf(n,p)+' · ~'+Math.ceil(tough/(net*K_CAP)/TEMPO)+'s':b.power+' vs '+defenseOf(n,p)+' · too strong',SX(n),SY(n)+r+22);
+    }
   });
-  // reinforce preview: releasing on one of your own nodes streams energy into it
   if(!drag.path.length&&drag.own>=0){
-    const n=G.nodes[drag.own],ok=bid>=0&&bid!==drag.own&&G.net.comp[p][bid]===G.net.comp[p][drag.own];
-    ctx.strokeStyle=ok?'#39FF14':'#FF3355';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.arc(SX(n),SY(n),r+7,0,Math.PI*2);ctx.stroke();
-    ctx.font='800 12px Rajdhani,sans-serif';ctx.fillStyle=ok?'#39FF14':'#FF3355';ctx.textAlign='center';
-    ctx.fillText(ok?'+ REINFORCE':'✕',SX(n),SY(n)-r-12);
+    const n=G.nodes[drag.own],ok=b&&bid!==drag.own&&beamPath(p,bid,drag.own,true);
+    ring(n,r,ok?'#39FF14':'#FF3355',ok?'+ REINFORCE '+b.power:'✕');
   }
 }
 function drawThreats(r){
@@ -955,20 +959,21 @@ function drawThreats(r){
 
 // ============================ HUD ============================
 let toastT=0;
-function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1600);}
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1700);}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 let hudT=0;
 function updateHUD(){
   if(!G||G.human<0)return;
   const pl=G.players[G.human];
   $('coins').textContent=Math.floor(pl.coins);
-  const inc=$('inc');inc.textContent=(pl.income>=0?'+':'')+(pl.income*TEMPO).toFixed(2)+'/s';inc.className=pl.income>=0?'pos':'neg';
+  const inc=$('inc');inc.textContent='+'+(pl.income*TEMPO).toFixed(2)+'/s';inc.className='pos';
   const N=G.nodes.length,cnt=counts();let html='',neutral=N;
   cnt.forEach((c,i)=>{neutral-=c;html+=`<div style="width:${c/N*100}%;background:${COLORS[i]};box-shadow:0 0 8px ${COLORS[i]}"></div>`;});
   html+=`<div style="width:${neutral/N*100}%;background:${NEUTRAL}"></div>`;
   $('terr').innerHTML=html;
-  $('legend').innerHTML=cnt.map((c,i)=>`<span style="color:${COLORS[i]};opacity:${G.players[i].alive?1:.35}">${i===G.human?'You':NAMES[i]} ${Math.round(c/N*100)}%</span>`).join('');
-  if(sel!=null&&!$('radial').dataset.choice)refreshMenu();
+  $('legend').innerHTML=cnt.map((c,i)=>{const P=G.players[i];
+    return `<span style="color:${COLORS[i]};opacity:${P.alive?1:.35}">${i===G.human?'You':NAMES[i]} ${Math.round(c/N*100)}%${G.goal==='bases'?' · ⌂'+P.bases:''}</span>`;}).join('');
+  if(sel!=null)refreshMenu();
 }
 
 // ============================ RADIAL MENU ============================
@@ -977,18 +982,26 @@ const ICON={
   D:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5" fill="currentColor"/></svg>',
   F:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 7.5L10 1.5l7.5 6z" fill="currentColor" stroke="none"/><rect x="4.5" y="7.5" width="11" height="4"/><path d="M6.5 11.5L4 19M13.5 11.5L16 19M5.5 15l9.5 4M14.5 15L5 19M2.5 19h15"/></svg>',
   E:'<svg viewBox="0 0 20 20"><path d="M12 1L4 11h5l-2 8 9-11h-6z" fill="currentColor"/></svg>',
-  M:'<svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="11" r="3" fill="currentColor"/><rect x="8.8" y="3" width="2.4" height="7" fill="currentColor"/><path d="M10 0l4 4.5h-8z" fill="currentColor"/></svg>'};
+  M:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="10" y="14" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor" font-family="Orbitron,sans-serif">1</text></svg>'};
 function placeRadial(n){
   const rd=$('radial'),x=clamp(SX(n),80,W-80),y=clamp(SY(n),150,H-90);
   rd.style.left=x+'px';rd.style.top=y+'px';rd.style.display='block';
 }
-function openMenu(n){sel=n.id;delete $('radial').dataset.choice;refreshMenu();}
+function nodeInfo(n){
+  let s=T[n.type].name;
+  if(n.type==='M')s+=' · power '+n.power+' ('+n.feeders+'⚡)';
+  if(n.type==='E'&&n.feed>=0)s+=' · feeds base '+G.nodes[n.feed].power;
+  if(n.resist)s+=' · 🛡'+n.resist;
+  if(n.iso)s+=' · CUT OFF';
+  return s;
+}
+function openMenu(n){sel=n.id;refreshMenu();}
 function refreshMenu(){
   const n=G.nodes[sel];
   if(!n||n.owner!==G.human){closeMenu();return;}
   const pl=G.players[G.human],c=COLORS[G.human];
   const order=['F','E','M','D'],angs=[-150,-90,-30,90];
-  let h=`<div class="info" style="left:0;top:-104px">${T[n.type].name} · ${Math.ceil(n.hp)}/${T[n.type].hp} HP${n.shield>0.5?' · 🛡'+Math.ceil(n.shield):''}${n.iso?' · ISOLATED':''}</div>`;
+  let h=`<div class="info" style="left:0;top:-104px">${nodeInfo(n)}</div>`;
   order.forEach((t,i)=>{
     const a=angs[i]*Math.PI/180,x=Math.cos(a)*68,y=Math.sin(a)*68,cost=swapCost(n,t),cur=n.type===t;
     const cls=cur?'cur':pl.coins<cost?'off':'';
@@ -998,24 +1011,10 @@ function refreshMenu(){
   if(rd.innerHTML!==h)rd.innerHTML=h;
   placeRadial(n);
 }
-function openChoice(base,target){
-  const rd=$('radial'),n=G.nodes[target],c=COLORS[G.human];sel=null;
-  rd.dataset.choice='1';
-  rd.innerHTML=`<div class="info" style="left:0;top:-48px">${NAMES[n.owner]} base</div>
-   <button class="rb" style="left:-40px;top:20px;--c:#FF3355" data-a="atk">⚔<span>Attack</span></button>
-   <button class="rb" style="left:40px;top:20px;--c:${c}" data-a="sup">⇄<span>Support</span></button>`;
-  rd._ctx={base,target};placeRadial(n);
-}
-function closeMenu(){sel=null;const rd=$('radial');rd.style.display='none';rd.innerHTML='';delete rd.dataset.choice;}
+function closeMenu(){sel=null;const rd=$('radial');rd.style.display='none';rd.innerHTML='';}
 $('radial').addEventListener('pointerdown',e=>{
   e.stopPropagation();
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.a){
-    const {base,target}=$('radial')._ctx;closeMenu();
-    const err=b.dataset.a==='atk'?fire(G.human,base,[target]):support(G.human,base,target);
-    if(err)toast(err);else if(b.dataset.a==='sup')toast('Support link active: −'+rate(PROXY_FLOW)+'/s');
-    return;
-  }
   const n=G.nodes[sel];if(!n)return;
   const t=b.dataset.t;if(n.type===t){closeMenu();return;}
   const err=hotSwap(G.human,n,t);
@@ -1030,7 +1029,7 @@ function nodeAt(x,y){
   return best;
 }
 const ZMIN=0.6,ZMAX=3.5;
-function clampCam(){cam.z=clamp(cam.z,ZMIN,ZMAX);const lim=BS*cam.z*0.9+40;cam.x=clamp(cam.x,-lim,lim);cam.y=clamp(cam.y,-lim,lim);}
+function clampCam(){cam.z=clamp(cam.z,ZMIN,ZMAX);const lim=BS*cam.z*0.9+40;cam.x=clamp(cam.x,-lim,lim);cam.y=clamp(cam.y,-lim*ASPECT,lim*ASPECT);}
 cv.addEventListener('pointerdown',e=>{
   if(!G||G.over)return;
   cv.setPointerCapture(e.pointerId);
@@ -1044,7 +1043,7 @@ cv.addEventListener('pointerdown',e=>{
   const n=nodeAt(e.clientX,e.clientY);
   if($('radial').style.display==='block'){closeMenu();if(!n||n.owner!==G.human)return;}
   if(n&&n.owner===G.human&&G.players[G.human].alive){
-    drag={origin:n.id,path:[],x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};
+    drag={origin:n.id,path:[],own:-1,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};
   }else pan={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,node:n};
 });
 cv.addEventListener('pointermove',e=>{
@@ -1062,7 +1061,6 @@ cv.addEventListener('pointermove',e=>{
     const n=nodeAt(e.clientX,e.clientY);
     const near=n&&Math.hypot(SX(n)-e.clientX,SY(n)-e.clientY)<NR()*1.7;
     if(near&&n.owner!==G.human&&!drag.path.includes(n.id)){drag.path.push(n.id);buzz(5);}
-    // own node under the finger (other than the origin) → candidate reinforce target
     drag.own=near&&n.owner===G.human&&n.id!==drag.origin?n.id:-1;
   }else if(pan){
     const dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;
@@ -1087,33 +1085,28 @@ function endPtr(e){
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.1:1/1.1,e.clientX,e.clientY);},{passive:false});
-// zoom keeping the screen point (sx,sy) fixed
 function zoomAt(f,sx=CX,sy=CY){const z0=cam.z;cam.z=clamp(z0*f,ZMIN,ZMAX);const k=cam.z/z0;cam.x=sx-CX-(sx-CX-cam.x)*k;cam.y=sy-CY-(sy-CY-cam.y)*k;clampCam();}
 function resetCam(){cam.z=1;cam.x=0;cam.y=0;}
-document.getElementById('zin').onclick=()=>zoomAt(1.3);
-document.getElementById('zout').onclick=()=>zoomAt(1/1.3);
-document.getElementById('zfit').onclick=resetCam;
+$('zin').onclick=()=>zoomAt(1.3);
+$('zout').onclick=()=>zoomAt(1/1.3);
+$('zfit').onclick=resetCam;
 function tapNode(n){
   if(n.owner===G.human){
-    if(n.type==='M'&&arrowOf(n.id)){cancelBase(n.id,true);toast('Beam cut — fast recharge');buzz(8);return;}
+    if(n.type==='M'&&arrowOf(n.id)){cancelBase(n.id);toast('Beam stopped');buzz(8);return;}
     openMenu(n);
-  }else{
-    toast((n.owner<0?'Neutral':NAMES[n.owner])+' '+T[n.type].name+' · '+Math.ceil(n.hp)+' HP'+(n.shield>0.5?' + '+Math.ceil(n.shield)+' shield':''));
-  }
+  }else toast((n.owner<0?'Neutral':NAMES[n.owner])+' '+nodeInfo(n));
 }
 // Which Mother Base fires when the player drags from `origin`:
-// dragging from a Mother Base ALWAYS uses that base (-2 if it's overheated);
-// dragging from any other own node uses the nearest ready base in the same network,
-// preferring bases that are not already firing.
+// a Mother Base always fires itself; from any other node, the nearest base in range,
+// preferring bases that are not busy.
 function pickBase(origin){
   const p=G.human,o=G.nodes[origin];
-  const ready=b=>b.cool<=0&&b.charge>=MIN_FIRE&&!(arrowOf(b.id)&&arrowOf(b.id).kind==='proxy');
-  if(o.type==='M'&&o.owner===p)return ready(o)?o.id:-2;
-  const comp=G.net.comp[p],c=comp[origin];if(c<0)return -1;
+  if(o.type==='M'&&o.owner===p)return o.iso?-1:o.id;
+  if(o.iso)return -1;
   const dist=new Map([[origin,0]]),q=[origin];let best=-1,bs=1e9;
   for(let h=0;h<q.length;h++){
     const u=q[h],n=G.nodes[u];
-    if(n.type==='M'&&ready(n)){const s=dist.get(u)+(arrowOf(u)?100:0);if(s<bs){bs=s;best=u;}}
+    if(n.type==='M'&&!n.iso){const s=dist.get(u)+(arrowOf(u)?100:0);if(s<bs){bs=s;best=u;}}
     for(const v of G.adj[u])if(!dist.has(v)&&G.nodes[v].owner===p){dist.set(v,dist.get(u)+1);q.push(v);}
   }
   return best;
@@ -1121,31 +1114,30 @@ function pickBase(origin){
 function commitDrag(d){
   const p=G.human,o=G.nodes[d.origin];
   if(!d.moved){tapNode(o);return;}
-  const healTo=!d.path.length&&d.own>=0?d.own:-1;
-  if(!d.path.length&&healTo<0)return;
-  const base=pickBase(d.origin);
-  if(base===-2){toast('This base is overheated');return;}
-  if(base<0){toast(o.iso?'Cut off from every Mother Base':'No Mother Base ready — overheated');return;}
-  if(healTo>=0){
-    if(healTo===base){toast('Drag from a base onto another node of yours');return;}
-    const err=reinforce(p,base,healTo);toast(err||'Reinforcing '+T[G.nodes[healTo].type].name);return;
+  if(!d.path.length&&d.own<0)return;
+  if(o.type==='E'&&!d.path.length&&'ME'.includes(G.nodes[d.own].type)){
+    const err=setFeed(p,o,G.nodes[d.own]);
+    if(err)toast(err);else{toast('Energy re-routed · base power '+G.nodes[o.feed].power);buzz(10);}
+    return;
   }
-  const last=G.nodes[d.path[d.path.length-1]];
-  if(G.P>=3&&last.type==='M'&&last.owner>=0&&last.owner!==p&&d.path.length===1&&borderDist(p,last.id)>=0){
-    if(rangeTo(p,base,last.id)>=0){openChoice(base,last.id);return;}
-    const err=support(p,base,last.id);toast(err||'Support link active: −'+rate(PROXY_FLOW)+'/s');return;
+  const base=pickBase(d.origin);
+  if(base<0){toast(o.iso?'Cut off from every Mother Base':'No Mother Base');return;}
+  if(!d.path.length){
+    if(d.own===base){toast('Drag from a base onto another node of yours');return;}
+    const err=reinforce(p,base,d.own);toast(err||'Reinforcing '+T[G.nodes[d.own].type].name+' with power '+G.nodes[base].power);return;
   }
   const err=fire(p,base,d.path);
   if(err)toast(err);
 }
 
 // ============================ FLOW / SCREENS ============================
-let cfg={P:2,diff:'medium',size:'M',color:0};
-try{const s=JSON.parse(localStorage.getItem('neonring.cfg')||'null');if(s&&MAPS[s.P]&&DIFF[s.diff])cfg=Object.assign(cfg,s);}catch(e){}
-if(!SIZES[cfg.size])cfg.size='M';if(!(cfg.color>=0&&cfg.color<PALETTE.length))cfg.color=0;
+let cfg={P:2,diff:'medium',size:'M',color:0,sym:'sym',goal:'bases'};
+try{const s=JSON.parse(localStorage.getItem('energy2.cfg')||'null');if(s)cfg=Object.assign(cfg,s);}catch(e){}
+if(!(cfg.P>=2&&cfg.P<=5))cfg.P=2;if(!DIFF[cfg.diff])cfg.diff='medium';if(!SIZES[cfg.size])cfg.size='M';
+if(!(cfg.color>=0&&cfg.color<PALETTE.length))cfg.color=0;
+if(!['sym','rand'].includes(cfg.sym))cfg.sym='sym';if(!['bases','field'].includes(cfg.goal))cfg.goal='bases';
 const NUMERIC={P:1,color:1};
-function saveCfg(){try{localStorage.setItem('neonring.cfg',JSON.stringify(cfg));}catch(e){}}
-// apply menu choices: player colour drives every accent; size labels follow player count
+function saveCfg(){try{localStorage.setItem('energy2.cfg',JSON.stringify(cfg));}catch(e){}}
 function applyCfg(){
   setPlayerColor(cfg.color);
   document.documentElement.style.setProperty('--pc',PALETTE[cfg.color]);
@@ -1162,8 +1154,7 @@ function segInit(id,key){
   });
 }
 $('segC').innerHTML=PALETTE.map((c,i)=>`<button data-v="${i}" style="--c:${c}" aria-label="${PNAMES[i]}"></button>`).join('');
-segInit('segC','color');segInit('segP','P');segInit('segS','size');segInit('segD','diff');
-// the difficulty toggle can also be slid with a finger
+segInit('segC','color');segInit('segP','P');segInit('segS','size');segInit('segD','diff');segInit('segM','sym');segInit('segG','goal');
 {const tg=$('segD');let sliding=false;
  const pick=e=>{const r=tg.getBoundingClientRect(),bs=[...tg.querySelectorAll('button')];
    const i=clamp(Math.floor((e.clientX-r.left)/r.width*bs.length),0,bs.length-1);if(!bs[i].classList.contains('on'))bs[i].click();};
@@ -1172,38 +1163,35 @@ segInit('segC','color');segInit('segP','P');segInit('segS','size');segInit('segD
  tg.addEventListener('pointerup',()=>sliding=false);tg.addEventListener('pointercancel',()=>sliding=false);}
 applyCfg();
 document.querySelectorAll('[data-r]').forEach(e=>e.textContent=rate(+e.dataset.r));
-document.querySelectorAll('[data-t]').forEach(e=>e.textContent=+e.dataset.t/TEMPO);
+$('classicBtn').onclick=()=>{location.href='classic.html';};
 function drawPreview(){
   const c=$('pcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;
   c.width=w*DPR;c.height=h*DPR;const x=c.getContext('2d');x.scale(DPR,DPR);
-  const save=G;newGame(cfg.P,cfg.diff,true,undefined,cfg.size);const g=G;G=save;
-  const nr=Math.max(2.5,Math.min(4.5,g.sp*Math.min(w,h)*0.46*0.33));
-  const s=Math.min(w,h)*0.46,cx=w/2,cy=h/2;
+  const save=G;newGame(cfg.P,cfg.diff,true,undefined,cfg.size,cfg.sym,cfg.goal);const g=G;G=save;
+  const s=Math.min(w*0.46,h*0.47/ASPECT),cx=w/2,cy=h/2;
+  const nr=Math.max(2.2,Math.min(4.5,g.sp*s*0.3));
   x.lineWidth=1.5;
   for(const n of g.nodes)for(const v of g.adj[n.id]){if(v<n.id)continue;const m=g.nodes[v];x.strokeStyle='#1b2338';x.beginPath();x.moveTo(cx+n.x*s,cy+n.y*s);x.lineTo(cx+m.x*s,cy+m.y*s);x.stroke();}
   for(const n of g.nodes){
     const c2=n.owner<0?'#3a4566':COLORS[n.owner];
     if(n.owner>=0){x.globalAlpha=0.6;x.drawImage(glow(c2),cx+n.x*s-14,cy+n.y*s-14,28,28);x.globalAlpha=1;}
-    x.fillStyle='#070b16';x.strokeStyle=c2;x.lineWidth=2;x.beginPath();x.arc(cx+n.x*s,cy+n.y*s,nr,0,Math.PI*2);x.fill();x.stroke();
+    x.fillStyle='#070b16';x.strokeStyle=c2;x.lineWidth=2;x.beginPath();x.arc(cx+n.x*s,cy+n.y*s,n.type==='M'?nr*1.5:nr,0,Math.PI*2);x.fill();x.stroke();
   }
 }
 // seed given → same map again (Restart); no seed → freshly generated map
 function start(seed){
   setPlayerColor(cfg.color);
-  newGame(cfg.P,cfg.diff,false,typeof seed==='number'?seed:undefined,cfg.size);cam.z=1;cam.x=0;cam.y=0;closeMenu();
+  newGame(cfg.P,cfg.diff,false,typeof seed==='number'?seed:undefined,cfg.size,cfg.sym,cfg.goal);cam.z=1;cam.x=0;cam.y=0;closeMenu();
   document.documentElement.style.setProperty('--pc',COLORS[0]);
   ['menu','pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));document.body.classList.remove('inmenu');
   setFrozen(false);setSpeed(cfg.spd??6);layout();
-  toast('Drag from a base to attack · onto your own node to reinforce');
+  toast(cfg.goal==='bases'?'Destroy every enemy Mother Base · drag from your base to attack':'Wipe every rival off the field · drag from your base to attack');
 }
 function setSpeed(i){
   i=clamp(i|0,0,SPEEDS.length-1);const s=SPEEDS[i];if(G)G.speed=s;
-  $('spd').value=i;$('spdv').textContent=s+'×';cfg.spd=i;
-  try{localStorage.setItem('neonring.cfg',JSON.stringify(cfg));}catch(e){}
+  $('spd').value=i;$('spdv').textContent=s+'×';cfg.spd=i;saveCfg();
 }
 $('spd').addEventListener('input',e=>setSpeed(+e.target.value));
-// Freeze: simulation stops, but the board stays live — you can hot-swap nodes
-// and lay out beams; everything starts moving when you unfreeze.
 function setFrozen(on){
   if(G)G.paused=!!on&&!G.over;
   const f=!!(G&&G.paused);
@@ -1225,10 +1213,11 @@ function onGameOver(){
   closeMenu();drag=null;
   const win=G.winner===G.human,pl=G.players[G.human];
   const t=$('endTitle');t.textContent=win?'VICTORY':'DEFEAT';t.style.color=win?'#39FF14':'#FF0055';
-  const m=Math.floor(G.time/60),s=Math.floor(G.time%60);
+  const real=G.time/TEMPO,m=Math.floor(real/60),s=Math.floor(real%60);
   $('endStats').innerHTML=`<span>Match time</span><b>${m}:${String(s).padStart(2,'0')}</b>
     <span>Peak territory</span><b>${Math.round(pl.peak/G.nodes.length*100)}%</b>
     <span>Nodes captured</span><b>${pl.captures}</b>
+    <span>Goal</span><b>${G.goal==='bases'?'Destroy bases':'Rule the field'}</b>
     <span>Opponents</span><b>${G.P-1} × ${G.D.label}</b>`;
   setTimeout(()=>$('endOv').classList.remove('hide'),700);
   buzz(win?[30,60,30]:80);
@@ -1247,13 +1236,13 @@ addEventListener('resize',()=>{layout();drawPreview();});
 layout();drawPreview();requestAnimationFrame(frame);
 
 // headless AI-vs-AI simulation hook for balancing / testing
-window.__sim=(P=2,diff='medium',maxT=900)=>{
-  const save=G;newGame(P,diff,true);
+window.__sim=(P=2,diff='medium',maxT=900,size='M',sym='sym',goal='bases',seed)=>{
+  const save=G;newGame(P,diff,true,seed,size,sym,goal);
   while(!G.over&&G.time<maxT)step(1/30);
-  const r={time:Math.round(G.time),winner:G.winner??null,owned:G.players.map(p=>p.owned),elim:G.players.map(p=>Math.round(p.elimAt))};
+  const r={time:Math.round(G.time),real:Math.round(G.time/TEMPO),winner:G.winner??null,owned:G.players.map(p=>p.owned),bases:G.players.map(p=>p.bases),elim:G.players.map(p=>Math.round(p.elimAt))};
   G=save;return r;
 };
-window.__dbg={get G(){return G;},set G(v){G=v;},step,newGame};
+window.__dbg={get G(){return G;},set G(v){G=v;},step,scr:id=>[SX(G.nodes[id]),SY(G.nodes[id])],newGame,genMap,netValue,mulberry32};
 }
 </script>
 </body>
