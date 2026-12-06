@@ -38,9 +38,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 .ib{background:transparent;color:var(--dim);font:700 14px Rajdhani,sans-serif;height:40px;padding:0 6px}
 .ib{border:1px solid #1d2a44;border-radius:10px;font-size:15px;color:var(--ink);width:40px}
 #bottom{position:fixed;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-#legend{display:flex;justify-content:center;gap:12px;font-size:13px;font-weight:600;color:var(--dim);padding:0 0 6px}
-#legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:4px}
-#terr{display:flex;height:7px;width:100%;background:var(--slate)}
+#terr{display:flex;height:14px;width:100%;background:var(--slate)}
+#mbl{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:5;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#mbl div{display:flex;align-items:center;gap:6px;font:800 15px Orbitron,sans-serif;color:var(--c);text-shadow:0 0 8px var(--c);transition:opacity .4s}
+#mbl svg{width:20px;height:20px;filter:drop-shadow(0 0 4px var(--c))}
+#mbl div.out{opacity:.3}
+body.inmenu #mbl{visibility:hidden}
 #terr div{height:100%;transition:width .4s}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);background:var(--panel);border:1px solid #1d2a44;padding:6px 14px;border-radius:10px;font-weight:600;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:7;max-width:calc(100vw - 32px);width:max-content;text-align:center;text-wrap:balance}
 #radial{position:fixed;left:0;top:0;width:0;height:0;z-index:7;display:none}
@@ -48,6 +51,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #radial .rb svg{width:20px;height:20px}
 #radial .rb.off{opacity:.38}
 #radial .rb.cur{border-style:dashed;opacity:.55}
+#radial .rb.cmd{width:66px;height:66px;margin:-33px 0 0 -33px;font-size:12px}
+#radial .rb.tp{animation:tp 1s ease-in-out infinite}
+@keyframes tp{0%,100%{box-shadow:0 0 0 0 #fff,0 0 14px -4px var(--c)}50%{box-shadow:0 0 0 6px #ffffff55,0 0 22px 2px var(--c)}}
 #radial .info{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:var(--panel);padding:3px 10px;border-radius:8px;font-weight:600;font-size:14px;border:1px solid #1d2a44}
 .ov{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#0b1630f2,#05070Ef8);padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto;touch-action:pan-y}
 .ov.hide{display:none}
@@ -85,8 +91,8 @@ h1 small{display:block;font:600 15px Rajdhani,sans-serif;color:var(--dim);letter
 .sw button.on{transform:scale(1.08);box-shadow:0 0 0 2px #fff,0 0 18px var(--c)}
 /* sliding toggle (difficulty) */
 .tog{position:relative;display:flex;background:#0a1222;border:1px solid #1d2a44;border-radius:999px;padding:4px;touch-action:none}
-.tog .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--pc,#00F0FF);box-shadow:0 0 16px -2px var(--pc,#00F0FF);transition:transform .28s cubic-bezier(.3,1.35,.5,1)}
-.tog button{flex:1;position:relative;z-index:1;height:42px;border:0;background:none;color:var(--ink);font:700 16px Rajdhani,sans-serif;border-radius:999px;transition:color .2s}
+.tog .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--pc,#00F0FF);box-shadow:0 0 16px -2px var(--pc,#00F0FF);transition:transform .28s cubic-bezier(.3,1.35,.5,1)}
+.tog button{flex:1;position:relative;z-index:1;height:42px;border:0;background:none;color:var(--ink);font:700 14px Rajdhani,sans-serif;padding:0 2px;border-radius:999px;transition:color .2s}
 .tog button.on{color:#05070E}
 @media (prefers-reduced-motion:reduce){.tog .thumb{transition:none}}
 h2{font:800 32px/1.05 Orbitron,sans-serif;margin:0;text-align:center}
@@ -169,7 +175,8 @@ h1.ign .lt{animation:ignite 1s linear both}
   <button class="ib" id="pauseBtn" aria-label="Freeze">❚❚</button>
   <button class="ib" id="hamBtn" aria-label="Menu"><svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
 </div>
-<div id="bottom"><div id="legend"></div><div id="terr"></div></div>
+<div id="bottom"><div id="terr"></div></div>
+<div id="mbl" aria-label="Mother Bases per player"></div>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit board"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
 <div id="toast"></div>
 <div id="frost"></div><div id="frostTag">FROZEN · PLAN YOUR MOVES</div>
@@ -182,29 +189,29 @@ h1.ign .lt{animation:ignite 1s linear both}
   <div><div class="lbl">Your colour</div><div class="cslide" id="segC" role="slider" aria-label="Your colour" tabindex="0"><span class="cthumb"></span></div></div>
   <div><div class="lbl">Players</div><div class="seg" id="segP"><button data-v="2" class="on">2<small>Duel</small></button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5<small>Chaos</small></button></div></div>
   <div><div class="lbl">Map size</div><div class="seg" id="segS"><button data-v="S">Small<small></small></button><button data-v="M" class="on">Medium<small></small></button><button data-v="L">Large<small></small></button><button data-v="XL">Huge<small></small></button></div></div>
-  <div><div class="lbl">AI difficulty</div><div class="tog" id="segD"><span class="thumb"></span><button data-v="easy">Recruit</button><button data-v="medium" class="on">Tactician</button><button data-v="hard">Grandmaster</button></div></div>
+  <div><div class="lbl">AI difficulty</div><div class="tog" id="segD"><span class="thumb"></span><button data-v="easy">Recruit</button><button data-v="medium" class="on">Tactician</button><button data-v="hard">Grandmaster</button><button data-v="insane">Overlord</button></div></div>
   <button class="go" id="startBtn"><span>START</span></button>
   <details><summary>How to play</summary><ul>
     <li><b>Goal</b> (set in the menu): <b>Bases</b> — destroy every enemy Mother Base; a player with no base is out. <b>Field</b> — wipe every rival off the board.</li>
     <li>The number on a <b>Mother Base</b> is its <b>power</b>: 1 + the value of the Energy nodes feeding it. Network value: 1⚡=1 · 2⚡=2 · 3⚡=4 · 4⚡=5 · 5⚡=7 · every 2 more ⚡ add a bonus — so concentrate your Energy!</li>
     <li>A new <b>Energy</b> node feeds the nearest base automatically (dots flow along the pipes into it). <b>Drag an Energy node</b> onto another base — or onto an Energy node of another network — to re-route it there.</li>
     <li><b>Drag from a base</b> onto a node up to 5 steps away to attack it (swipe across several to chain). A <b>friction point</b> appears on the line between the two nodes and moves toward the weaker side, faster when the gap is bigger. Bases on the same target add up. Two bases firing at each other along the same line push against each other.</li>
-    <li>Drag from a base onto <b>your own</b> node to reinforce it: its power pushes back. Tap a firing base to stop its beam. Mother Bases have +1 built-in resistance.</li>
-    <li><b>Defense tower</b> (10): +1 resistance to itself and every linked node of yours. Towers stack. <b>Energy</b> (15): +<span data-r="2"></span>/s and power. <b>Mother Base</b> (25): another beam. Tap a node to build — you only pay the difference.</li>
+    <li>Drag from a base onto <b>your own</b> node to reinforce it: its power pushes back. Mother Bases have +1 built-in resistance.</li>
+    <li><b>Tap a Mother Base</b>: <b>Release</b> sends its Energy away (power drops to 1), <b>Rebalance</b> shares Energy evenly between your bases, <b>Reinforce</b> pulls all Energy into this base, <b>Stop beam</b> halts its attack.</li>
+    <li>Tap a node to build. <b>Defense tower</b> (10): +1 resistance to itself and every linked node of yours; towers stack. <b>Energy</b> (15): raises base power. <b>Mother Base</b> (25, then more each time): another beam. Every change costs full price. A Mother Base is permanent; when it is captured it returns to neutral.</li>
+    <li>Income: every connected node earns the same <span data-r="0.5"></span>/s; more nodes, more coins. You start with 25.</li>
     <li>Nodes cut off from all your bases stop earning and fade to neutral. Cut their bridges!</li>
     <li><b>❚❚</b> freezes the game while you plan · <b>☰</b> menu · speed slider 0.1×–4× · pinch or + / − to zoom, drag empty space to pan.</li>
   </ul></details>
   <details class="adv"><summary>Advanced settings</summary><div class="advb">
-    <div class="row2">
-      <div><div class="lbl">Map layout</div><div class="seg" id="segM"><button data-v="sym" class="on">Symmetric</button><button data-v="rand">Random</button></div></div>
-      <div><div class="lbl">Goal</div><div class="seg" id="segG"><button data-v="bases" class="on">Bases</button><button data-v="field">Field</button></div></div>
-    </div>
+    <div><div class="lbl">Map layout</div><div class="seg" id="segM"><button data-v="sym" class="on">Symmetric</button><button data-v="rand">Random</button><button data-v="mess">Mess</button></div></div>
+    <div style="margin-top:12px"><div class="lbl">Goal</div><div class="seg" id="segG"><button data-v="bases" class="on">Bases</button><button data-v="field">Field</button></div></div>
     <div class="row2" style="margin-top:12px">
       <div><div class="lbl">Sound</div><div class="seg" id="segSnd"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
       <div><div class="lbl">Vibration</div><div class="seg" id="segVib"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
     </div>
     <div style="margin-top:12px"><div class="lbl">Menu background</div><div class="seg" id="segBg"><button data-v="live" class="on">Particles</button><button data-v="still">Still</button></div></div>
-    <button class="sec" id="tutBtn">Replay the tutorial next game</button>
+    <button class="sec" id="tutBtn">Tutorial</button>
   </div></details>
 </div></div>
 
@@ -238,21 +245,25 @@ const NEUTRAL='#2A324B';
 // tough = how much "push" it takes to capture (time = tough / (net power × K_CAP))
 const T={
   D:{name:'Node',cost:0,inc:0.5,tough:1},
-  F:{name:'Defense',cost:10,inc:0.3,tough:1.5},
-  E:{name:'Energy',cost:15,inc:2.0,tough:1.2},
-  M:{name:'Mother Base',cost:25,inc:0,tough:4}};
-const K_CAP=0.2,REGEN=0.15,ISO_DECAY=0.12,RANGE=5,START_COINS=10;
+  F:{name:'Defense',cost:10,inc:0.5,tough:1.5},
+  E:{name:'Energy',cost:15,inc:0.5,tough:1.2},
+  M:{name:'Mother Base',cost:25,inc:0.5,tough:4}};
+// income comes only from how many nodes you hold: every connected node earns the same
+const K_CAP=0.2,REGEN=0.15,ISO_DECAY=0.12,RANGE=5,START_COINS=25;
 // Global tempo: at 1× one real second advances the simulation TEMPO seconds.
 const TEMPO=0.5;
 const SPEEDS=[0.1,0.2,0.3,0.4,0.5,0.75,1,1.5,2,3,4];
 const rate=v=>String(Math.round(v*TEMPO*100)/100);
-const SIZES={S:{label:'Small',k:9},M:{label:'Medium',k:12},L:{label:'Large',k:16},XL:{label:'Huge',k:22}};
+const SIZES={S:{label:'Small',k:9},M:{label:'Medium',k:12},L:{label:'Large',k:16},XL:{label:'Huge',k:22},T:{label:'Training',k:11}};
 const nodeCount=(P,size)=>SIZES[size].k*P;
 const ASPECT=1.65; // board is an ellipse, taller than wide (portrait)
 const DIFF={
   easy:  {label:'Recruit',    tick:3.2,combine:false,siege:false,feeds:false,towers:false,peace:45,builds:1},
   medium:{label:'Tactician',  tick:1.6,combine:false,siege:true,feeds:false,towers:true, peace:20,builds:1},
-  hard:  {label:'Grandmaster',tick:0.8,combine:true, siege:true,feeds:true, towers:true, peace:0, builds:2}};
+  hard:  {label:'Grandmaster',tick:0.8,combine:true, siege:true,feeds:true, towers:true, peace:0, builds:2},
+  // Overlord: thinks 60% faster, earns 1.5×, starts richer, bases +1 armour, gangs up on you and re-routes Energy every 3 s
+  insane:{label:'Overlord',   tick:0.5,combine:true, siege:true,feeds:true, towers:true, peace:0, builds:3,eco:1.5,bonus:15,armor:1,focus:true,feedEvery:3},
+  tut:   {label:'Training',   tick:99, combine:false,siege:false,feeds:false,towers:false,peace:0, builds:0}};
 // network value of n Energy nodes feeding one base: 1,2,4,5,7,8,10…
 function netValue(n){return n<3?n:n+1+Math.floor((n-3)/2);}
 
@@ -266,9 +277,17 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 // to a whole rotation orbit, so all players get an identical position.
 // Links: Gabriel graph (planar — no crossings) → minimum spanning tree always kept for
 // connectivity, other links kept up to a max length, degree trimmed to 2–5.
-function genMap(P,size,sym,rng){
+function genMap(P,size,mode,rng){
+  if(mode==='mess')return genMess(P,size,rng);
+  const sym=mode==='sym';
   const N=nodeCount(P,size),S=sym?P:1,M=N/S;
-  const sp=Math.sqrt(Math.PI*0.9/N),minD=sp*0.7,maxLen=sp*1.9;
+  // Symmetric with 3+ players: a regular polygon (hexagon for 3, square for 4, pentagon for 5), not stretched,
+  // so every player's slice is an exact rotated copy. 2 players / Random: a disk stretched into a portrait ellipse.
+  const poly=sym&&P>2?(P===3?6:P):0,asp=poly?1:ASPECT;
+  const area=poly?poly/2*Math.sin(2*Math.PI/poly):Math.PI;
+  const inPoly=(x,y)=>{if(!poly)return true;const ap=0.97*Math.cos(Math.PI/poly);
+    for(let k=0;k<poly;k++){const a=2*Math.PI*k/poly+Math.PI/poly;if(x*Math.cos(a)+y*Math.sin(a)>ap)return false;}return true;};
+  const sp=Math.sqrt(area*0.9/N),minD=sp*0.7,maxLen=sp*1.9;
   const rotP=(x,y,k)=>{const a=2*Math.PI*k/S,c=Math.cos(a),s=Math.sin(a);return [x*c-y*s,x*s+y*c];};
   const pts=new Array(N),placed=[];
   const score=(x,y)=>{
@@ -281,7 +300,9 @@ function genMap(P,size,sym,rng){
   for(let j=0;j<M;j++){
     let best=null,bs=-1;
     for(let t=0,good=0;t<90&&good<tries;t++){
-      const r=0.95*Math.sqrt(rng()),a=rng()*2*Math.PI,x=r*Math.cos(a),y=r*Math.sin(a),s=score(x,y);
+      const r=(poly?1:0.95)*Math.sqrt(rng()),a=rng()*2*Math.PI,x=r*Math.cos(a),y=r*Math.sin(a);
+      if(!inPoly(x,y))continue;
+      const s=score(x,y);
       if(s>=minD)good++;
       if(s>bs){bs=s;best=[x,y];}
     }
@@ -360,27 +381,84 @@ function genMap(P,size,sym,rng){
   }
   // rotate so player 0 starts at the bottom, then stretch into a portrait ellipse
   const ang=Math.PI/2-Math.atan2(pts[starts[0]][1],pts[starts[0]][0]),c=Math.cos(ang),s=Math.sin(ang);
-  const out=pts.map(([x,y])=>[x*c-y*s,(x*s+y*c)*ASPECT]);
+  const out=pts.map(([x,y])=>[x*c-y*s,(x*s+y*c)*asp]);
   let minE=1;for(let a=0;a<N;a++)for(const b of adj[a])minE=Math.min(minE,Math.hypot(out[a][0]-out[b][0],out[a][1]-out[b][1]));
-  return {pts:out,adj,starts,nbrs,sp:minE};
+  return {pts:out,adj,starts,nbrs,sp:minE,asp};
+}
+// Mess: a network that grows like roots or lightning — branches, dead-end tails, loops here and there,
+// and places that look close but are not linked. Rules that keep it playable:
+//  · nodes never closer than 0.75 spacing; links never cross; every node has 1–5 links (tails end in 1)
+//  · grown as a tree (always connected), then about half of the short gaps get a link, so loops exist but many near-misses stay open
+//  · starts are spread by link distance (farthest-point), each with 2+ links and its own two neighbours
+function genMess(P,size,rng){
+  const N=nodeCount(P,size),step=0.2,minD=step*0.75,Rm=step*Math.sqrt(N)*0.62;
+  const pts=[[0,0]],par=[-1],dir=[rng()*Math.PI*2],adj=[[]];
+  const near=(x,y,lim)=>pts.some(q=>(q[0]-x)**2+(q[1]-y)**2<lim*lim);
+  let guard=0;
+  while(pts.length<N&&guard++<N*400){
+    // grow mostly from tips (long tails), sometimes from anywhere (new branches)
+    let i;
+    if(rng()<0.4){const tips=[];for(let k=0;k<pts.length;k++)if(adj[k].length<=1)tips.push(k);i=tips.length?tips[Math.floor(rng()*tips.length)]:0;}
+    else i=Math.floor(rng()*pts.length);
+    if(adj[i].length>=4)continue;
+    const a=dir[i]+(rng()-0.5)*(adj[i].length?1.9:6.3),d=step*(0.9+rng()*0.45);
+    const x=pts[i][0]+Math.cos(a)*d,y=pts[i][1]+Math.sin(a)*d;
+    // soft portrait boundary: arms may poke out, but the whole thing stays one sprawling clump
+    if((x/Rm)**2+(y/(Rm*1.5))**2>1+rng()*0.25)continue;
+    if(near(x,y,minD))continue;
+    const j=pts.length;pts.push([x,y]);par.push(i);dir.push(a);adj.push([i]);adj[i].push(j);
+  }
+  const n=pts.length;
+  const cross=(a,b,c,d)=>{if(a===c||a===d||b===c||b===d)return false;
+    const o=(p,q,r)=>Math.sign((pts[q][0]-pts[p][0])*(pts[r][1]-pts[p][1])-(pts[q][1]-pts[p][1])*(pts[r][0]-pts[p][0]));
+    return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0;};
+  const edges=[];for(let a=0;a<n;a++)for(const b of adj[a])if(a<b)edges.push([a,b]);
+  const cand=[];for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const d=Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1]);if(d<step*1.45&&!adj[a].includes(b))cand.push([d,a,b]);}
+  cand.sort((u,v)=>u[0]-v[0]);
+  for(const [,a,b] of cand){
+    if(adj[a].length>=5||adj[b].length>=5||rng()<0.5)continue; // ~half the near-misses stay unlinked
+    if(edges.some(([c,d])=>cross(a,b,c,d)))continue;
+    adj[a].push(b);adj[b].push(a);edges.push([a,b]);
+  }
+  // starts: farthest-point by hop distance, among nodes with 2+ links
+  const bfs=s=>{const d=new Array(n).fill(1e9);d[s]=0;const q=[s];for(let h=0;h<q.length;h++){const u=q[h];for(const v of adj[u])if(d[v]>d[u]+1){d[v]=d[u]+1;q.push(v);}}return d;};
+  const ok=k=>adj[k].length>=2;
+  let s0=0;{const d=bfs(0);let bd=-1;for(let k=0;k<n;k++)if(ok(k)&&d[k]>bd){bd=d[k];s0=k;}}
+  const starts=[s0],dists=[bfs(s0)],used=new Set([s0,...adj[s0]]);
+  while(starts.length<P){
+    let best=-1,bv=-1;
+    for(let k=0;k<n;k++){if(!ok(k)||used.has(k)||adj[k].some(v=>used.has(v)))continue;const m=Math.min(...dists.map(d=>d[k]));if(m>bv){bv=m;best=k;}}
+    if(best<0){for(let k=0;k<n;k++)if(!used.has(k)){best=k;break;}}
+    starts.push(best);dists.push(bfs(best));used.add(best);for(const v of adj[best])used.add(v);
+  }
+  const nbrs=starts.map(st=>adj[st].filter(v=>!starts.includes(v)).slice(0,2));
+  // turn so player 0 sits at the bottom, then fit the bounding box to the portrait board
+  const cx=pts.reduce((a,q)=>a+q[0],0)/n,cy=pts.reduce((a,q)=>a+q[1],0)/n;
+  const ang=Math.PI/2-Math.atan2(pts[s0][1]-cy,pts[s0][0]-cx),c=Math.cos(ang),sn=Math.sin(ang);
+  let rp=pts.map(([x,y])=>[(x-cx)*c-(y-cy)*sn,(x-cx)*sn+(y-cy)*c]);
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const [x,y] of rp){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+  const k=Math.min(1.9/(x1-x0||1),1.9*ASPECT/(y1-y0||1)),mx=(x0+x1)/2,my=(y0+y1)/2;
+  const out=rp.map(([x,y])=>[(x-mx)*k,(y-my)*k]);
+  let minE=1;for(let a=0;a<n;a++)for(const b of adj[a])minE=Math.min(minE,Math.hypot(out[a][0]-out[b][0],out[a][1]-out[b][1]));
+  return {pts:out,adj,starts,nbrs,sp:minE,asp:ASPECT};
 }
 
 // ============================ GAME STATE ============================
 let G=null;
 function newGame(P,diff,allAI,seed,size='M',sym='sym',goal='bases'){
   if(seed===undefined)seed=Math.floor(Math.random()*4294967296);
-  const m=genMap(P,size,sym==='sym',mulberry32(seed));
+  const m=genMap(P,size,sym,mulberry32(seed));
   const nodes=m.pts.map(([x,y],id)=>({id,x,y,owner:-1,type:'D',prog:0,progBy:-1,iso:false,feed:-1,fpath:null,
     power:0,feeders:0,resist:0,lum:0,flash:0,front:null}));
   const players=[];
   for(let p=0;p<P;p++){
-    players.push({id:p,coins:START_COINS,income:0,alive:true,ai:allAI||p>0,aiT:0.5+rand()*0.5,feedT:3,
+    players.push({id:p,coins:START_COINS+((allAI||p>0)&&DIFF[diff].bonus||0),income:0,alive:true,ai:allAI||p>0,aiT:0.5+rand()*0.5,feedT:3,
       owned:3,bases:1,peak:3,captures:0,elimAt:0});
     const b=nodes[m.starts[p]];b.owner=p;b.type='M';
     m.nbrs[p].forEach((v,k)=>{const n=nodes[v];n.owner=p;n.type=k===0?'E':'D';});
   }
-  G={P,diff,seed,size,sym,goal,sp:m.sp,D:DIFF[diff],nodes,adj:m.adj,players,arrows:[],time:0,speed:1,paused:false,over:false,
-     human:allAI?-1:0,threats:[],fx:[],net:null,tut:-1,didInspect:false};
+  G={P,diff,seed,size,sym,goal,sp:m.sp,asp:m.asp||ASPECT,D:DIFF[diff],nodes,adj:m.adj,players,arrows:[],time:0,speed:1,paused:false,over:false,
+     human:allAI?-1:0,threats:[],fx:[],net:null,tut:-1,tutorial:false};
   computeNet();
 }
 
@@ -415,14 +493,14 @@ function computeNet(){
   for(const n of nodes){n.iso=n.owner>=0&&comp[n.owner][n.id]<0;n.resist=0;n.lum=0;}
   // Defense towers: +1 resistance to themselves and every linked node of theirs (stacking)
   // a Mother Base has +1 built-in resistance
-  for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='M')n.resist++;
+  for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='M')n.resist+=1+(G.D.armor&&G.players[n.owner].ai?G.D.armor:0);
   for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='F'){
     n.resist++;for(const v of adj[n.id]){const m=nodes[v];if(m.owner===n.owner&&!m.iso)m.resist++;}
   }
   // Energy feeding: keep the chosen base if still connected, else the nearest base
   const cnt={};
   for(const e of nodes){
-    if(e.type!=='E'||e.owner<0||e.iso){e.feed=-1;e.fpath=null;continue;}
+    if(e.type!=='E'||e.owner<0||e.iso||e.idle){e.feed=-1;e.fpath=null;continue;}
     const p=e.owner,c=comp[p];let f=e.feed;
     if(f<0||nodes[f].owner!==p||nodes[f].type!=='M'||c[f]!==c[e.id])f=-1;
     const path=ownPath(p,e.id,u=>nodes[u].type==='M'&&(f<0||u===f),f>=0);
@@ -476,6 +554,7 @@ function feedTarget(e,m){
   const c=G.net.comp[e.owner];
   if(m.type==='M')return c[m.id]===c[e.id]?m.id:-1;
   if(m.type==='E'&&m.feed>=0&&m!==e)return c[m.feed]===c[e.id]?m.feed:-1;
+  if(m.type==='E'&&m.idle&&m!==e)return -1;
   return -1;
 }
 
@@ -483,15 +562,15 @@ function feedTarget(e,m){
 // every extra Mother Base you build costs MB_STEP more than the last
 const MB_STEP=15;
 function typeCost(t,p){return t==='M'&&p>=0?T.M.cost+MB_STEP*(G.players[p].built||0):T[t].cost;}
-function swapCost(n,t){return Math.max(0,typeCost(t,n.owner)-T[n.type].cost);}
+function swapCost(n,t){return typeCost(t,n.owner);} // full price, no trade-in
 function hotSwap(p,n,t){
   if(n.owner!==p||n.type===t)return 'Already '+T[t].name;
-  if(n.type==='M'&&G.goal==='bases'&&G.nodes.filter(m=>m.owner===p&&m.type==='M').length<=1)return "Can't remove your last Mother Base";
+  if(n.type==='M')return 'Mother Bases are permanent';
   const cost=swapCost(n,t),pl=G.players[p];
   if(pl.coins<cost)return 'Need '+cost+' coins';
   pl.coins-=cost;if(t==='M')pl.built=(pl.built||0)+1;
   if(n.type==='M')cancelBase(n.id);
-  n.type=t;n.feed=-1;n.flash=1;computeNet();
+  n.type=t;n.feed=-1;n.idle=false;n.flash=1;computeNet();
   return null;
 }
 function fire(p,base,targets){
@@ -503,6 +582,41 @@ function fire(p,base,targets){
   if(i<0)return 'Out of range — '+RANGE+' steps from the base';
   cancelBase(base);
   G.arrows.push({kind:'atk',owner:p,base,queue:targets.slice(i),target:targets[i],path:null,src:-1});
+  return null;
+}
+// Base commands (tap a Mother Base):
+//  release   — every Energy node feeding this base moves to your nearest other base (or goes idle): power drops to 1
+//  rebalance — share all Energy of the network evenly between its bases
+//  reinforce — route all Energy of the network into this base
+function hops(p,from){const d=new Map([[from,0]]),q=[from];for(let h=0;h<q.length;h++){const u=q[h];for(const v of G.adj[u])if(!d.has(v)&&G.nodes[v].owner===p){d.set(v,d.get(u)+1);q.push(v);}}return d;}
+function baseCmd(p,b,cmd){
+  const {nodes}=G,base=nodes[b];
+  if(!base||base.owner!==p||base.type!=='M')return 'Not your Mother Base';
+  if(base.iso)return 'Base is cut off';
+  const c=G.net.comp[p],same=n=>c[n.id]===c[b];
+  const Es=nodes.filter(e=>e.owner===p&&e.type==='E'&&!e.iso&&same(e));
+  const Ms=nodes.filter(m=>m.owner===p&&m.type==='M'&&!m.iso&&same(m));
+  if(cmd==='release'){
+    const mine=Es.filter(e=>e.feed===b);if(!mine.length)return 'No Energy feeds this base';
+    const others=Ms.filter(m=>m.id!==b),dist=others.map(m=>hops(p,m.id));
+    for(const e of mine){
+      let bi=-1,bd=1e9;others.forEach((m,i)=>{const d=dist[i].get(e.id);if(d!==undefined&&d<bd){bd=d;bi=i;}});
+      if(bi>=0){e.feed=others[bi].id;e.idle=false;}else{e.feed=-1;e.idle=true;}
+    }
+  }else if(cmd==='reinforce'){
+    if(!Es.length)return 'No Energy in this network';
+    for(const e of Es){e.feed=b;e.idle=false;}
+  }else if(cmd==='rebalance'){
+    if(!Es.length)return 'No Energy in this network';
+    if(Ms.length<2)return 'Only one base in this network';
+    const dist=new Map(Ms.map(m=>[m.id,hops(p,m.id)])),cnt=new Map(Ms.map(m=>[m.id,0]));
+    const pairs=[];for(const e of Es)for(const m of Ms)pairs.push([dist.get(m.id).get(e.id)??99,e,m]);
+    pairs.sort((x,y)=>x[0]-y[0]);
+    const lo=Math.floor(Es.length/Ms.length),done=new Set();
+    for(const cap of [lo,lo+1])for(const [,e,m] of pairs){if(done.has(e)||cnt.get(m.id)>=cap)continue;e.feed=m.id;e.idle=false;cnt.set(m.id,cnt.get(m.id)+1);done.add(e);}
+  }
+  computeNet();
+  if(p===G.human&&G.tutorial)G.did=Object.assign(G.did||{},{[cmd]:true});
   return null;
 }
 // Reinforce: stream the base's power into one of your own nodes to push back attackers
@@ -518,20 +632,22 @@ function reinforce(p,base,to){
 function setFeed(p,e,m){
   if(e.owner!==p||e.type!=='E')return 'Not your Energy node';
   const f=feedTarget(e,m);if(f<0)return 'Not connected to that network';
-  e.feed=f;computeNet();return null;
+  e.feed=f;e.idle=false;computeNet();return null;
 }
 function capture(t,p){
+  const by=p;
   const prev=t.owner,wasM=t.type==='M';
   for(const a of G.arrows.slice())if(a.base===t.id)removeArrow(a);
-  t.owner=p;t.type='D';t.prog=0;t.progBy=-1;t.feed=-1;t.flash=1;t.front=null;
-  const col=p>=0?COLORS[p]:NEUTRAL;
+  if(wasM)p=-1; // a captured Mother Base is destroyed: the node returns to neutral
+  t.owner=p;t.type='D';t.prog=0;t.progBy=-1;t.feed=-1;t.idle=false;t.flash=1;t.front=null;
+  const col=p>=0?COLORS[p]:COLORS[prev]||NEUTRAL;
   G.fx.push({x:t.x,y:t.y,c:col,t:0,big:wasM});
   if(p>=0)for(const v of G.adj[t.id])G.fx.push({kind:'spark',a:t.id,b:v,c:col,t:0});
   if(G.human>=0&&!G.bg){
     if(wasM)G.shake=performance.now();
-    if(p===G.human)SFX.capture();else if(prev===G.human)SFX.lost();
+    if(by===G.human)SFX.capture();else if(prev===G.human)SFX.lost();
   }
-  if(p>=0)G.players[p].captures++;
+  if(p>=0)G.players[p].captures++;else if(wasM&&by>=0)G.players[by].captures++;
   if(G.human>=0&&(p===G.human||prev===G.human))buzz(prev===G.human?35:12);
   computeNet();
 }
@@ -548,6 +664,7 @@ function step(dt){
   // economy
   for(const pl of players)pl.income=0;
   for(const n of nodes)if(n.owner>=0&&!n.iso)players[n.owner].income+=T[n.type].inc;
+  if(G.D.eco)for(const pl of players)if(pl.ai)pl.income*=G.D.eco;
   for(const pl of players)if(pl.alive)pl.coins+=pl.income*dt;
   // beams
   const atk=new Map(),rein=new Map();
@@ -627,7 +744,7 @@ function step(dt){
 function aiTick(p){
   const pl=G.players[p];
   aiBuild(p);
-  if(G.D.feeds&&(pl.feedT-=G.D.tick)<=0){pl.feedT=6;aiFeeds(p);}
+  if(G.D.feeds&&(pl.feedT-=G.D.tick)<=0){pl.feedT=G.D.feedEvery||6;aiFeeds(p);}
   aiTarget(p);
 }
 function valueOf(t){
@@ -688,7 +805,7 @@ function aiFeeds(p){
     if(v>sv||(v===sv&&spear&&b.power>spear.power)){sv=v;spear=b;}
   }
   if(!spear)return;
-  for(const e of nodes)if(e.owner===p&&e.type==='E'&&e.feed!==spear.id&&feedTarget(e,spear)>=0)e.feed=spear.id;
+  for(const e of nodes)if(e.owner===p&&e.type==='E'&&e.feed!==spear.id&&!e.iso&&G.net.comp[p][e.id]===G.net.comp[p][spear.id]){e.feed=spear.id;e.idle=false;}
   computeNet();
 }
 function aiTarget(p){
@@ -707,6 +824,7 @@ function aiTarget(p){
       if(net<=0)continue;
       const time=T[t.type].tough*(1-(t.progBy===p?t.prog:0))/(net*K_CAP);
       let s=valueOf(t)/(time+2)-path.length*0.2;
+      if(D.focus&&G.human>=0&&t.owner===G.human)s*=1.6; // Overlord: everyone goes for you
       if(cur&&cur.kind==='atk'&&cur.target===t.id)s*=1.3;
       if(s>bs){bs=s;best=t;kind='atk';}
     }
@@ -760,7 +878,7 @@ function layout(){
   DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
   const cw=Math.round(W*DPR),ch=Math.round(H*DPR);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
   const top=$('top').getBoundingClientRect().bottom,bot=H-$('bottom').getBoundingClientRect().top;
-  const ah=H-top-bot;CX=W/2;CY=top+ah/2;BS=Math.min(W*0.465,ah*0.475/ASPECT);
+  const ah=H-top-bot;CX=W/2;CY=top+ah/2;BS=Math.min(W*0.465,ah*0.475/(G&&G.asp||ASPECT));
   if(!grid)grid=document.createElement('canvas'); // reused: one off-screen canvas for the whole session
   if(grid.width!==cv.width||grid.height!==cv.height){grid.width=cv.width;grid.height=cv.height;}
   const g=grid.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,grid.width,grid.height);g.setTransform(DPR,0,0,DPR,0,0);g.strokeStyle='rgba(70,110,170,0.07)';g.lineWidth=1;
@@ -908,7 +1026,7 @@ function render(){
   G.fx=G.fx.filter(f=>f.t<(f.kind==='spark'?0.5:0.6));ctx.globalAlpha=1;
   if(G.endFx)drawEnd(r,pnow);
   if(inspect){if(performance.now()<inspect.until)drawInspect(r);else inspect=null;}
-  if(G.tut>=0)drawTutHighlight(r);
+  if(G.tutorial&&G.tut>=0)drawTutHighlight(r);
   if(drag&&drag.moved)drawDrag(r);
   drawThreats(r);
   if(G.engage){const e=(pnow-G.engage)/750;
@@ -1051,6 +1169,7 @@ function drawNode(n,r,now){
   else if(n.type==='F')drawTower(x,y,rr*0.62);
   else if(n.type==='E'){ctx.beginPath();ctx.moveTo(x+ic*0.25,y-ic);ctx.lineTo(x-ic*0.55,y+ic*0.12);ctx.lineTo(x,y+ic*0.12);ctx.lineTo(x-ic*0.25,y+ic);ctx.lineTo(x+ic*0.55,y-ic*0.12);ctx.lineTo(x,y-ic*0.12);ctx.closePath();ctx.fill();}
   else drawBase(n,x,y,rr,c);
+  if(n.type==='E'&&n.idle&&own){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.globalAlpha=0.5+0.3*Math.sin(now*8);ctx.beginPath();ctx.arc(x,y,rr+5,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
   if(n.flash>0){ctx.globalAlpha=n.flash*0.8;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,rr*0.9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
   if(sel===n.id){ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,rr+11,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
 }
@@ -1132,40 +1251,87 @@ function drawInspect(r){
 }
 // ============================ TUTORIAL (first game) ============================
 // Each step advances by itself once its condition is met; the AI leaves you alone meanwhile.
+// ============================ TUTORIAL ============================
+// A scripted first game on a small board (22 nodes) against a passive training opponent.
+// Each step: one short line, a pulsing ring on the node(s) to use, and for drags a ghost finger.
+const MINE=()=>G.nodes.filter(n=>n.owner===G.human);
+const myBase=()=>G.nodes.find(n=>n.owner===G.human&&n.type==='M');
+const enemyBase=()=>G.nodes.find(n=>n.owner===1&&n.type==='M');
+// neutral nodes next to your territory, nearest to your base first
+function frontier(k){
+  const b=myBase();if(!b)return [];
+  const d=hops(G.human,b.id),out=[];
+  for(const n of MINE())for(const v of G.adj[n.id]){const m=G.nodes[v];if(m.owner<0&&!out.includes(m))out.push(m);}
+  const dist=m=>Math.min(...G.adj[m.id].map(v=>d.has(v)?d.get(v):99))+Math.hypot(m.x-b.x,m.y-b.y)*0.01;
+  return out.sort((x,y)=>dist(x)-dist(y)).slice(0,k);
+}
+const need=c=>{const pl=G.players[G.human];if(pl.coins<c)pl.coins=c;};
 const TUT=[
-  {txt:()=>'Drag from your <b>Mother Base</b> — the number on it is its <b>power</b> — onto a grey node next to your territory.',
-   hl:()=>G.nodes.filter(n=>n.owner===G.human&&n.type==='M'),done:()=>G.arrows.some(a=>a.owner===G.human)||G.players[G.human].captures>0},
-  {txt:()=>'See the glowing <b>friction point</b> on the line? It moves toward the weaker side. When it reaches the node, the node is yours.',
-   hl:()=>[],done:()=>G.players[G.human].captures>0},
-  {txt:()=>G.players[G.human].coins<15?'Collecting coins… soon you can build <b>Energy ⚡</b> (15).':'Tap one of your plain nodes and build <b>Energy ⚡</b> (15). It earns coins and raises your base’s power — watch the number go up.',
-   hl:()=>G.players[G.human].coins<15?[]:G.nodes.filter(n=>n.owner===G.human&&n.type==='D'),done:()=>G.nodes.filter(n=>n.owner===G.human&&n.type==='E').length>=2},
-  {txt:()=>'<b>Long-press your base</b> to see everything it can reach: green shows how long a capture takes, red ✕ means the target is too strong.',
-   hl:()=>G.nodes.filter(n=>n.owner===G.human&&n.type==='M'),done:()=>!!G.didInspect},
-  {txt:()=>(G.goal==='bases'?'To win, <b>destroy every enemy Mother Base</b>.':'To win, <b>wipe every rival off the field</b>.')+' Under attack? Drag from your base onto your own node to reinforce it, or fire straight back. The AI is coming now — good luck!',
-   hl:()=>[],done:()=>false,last:true}];
+  {txt:()=>'Drag from your <b>Mother Base</b> to the glowing node to capture it.',
+   setup(){G.tt=frontier(1).map(n=>n.id);},
+   hl:()=>G.tt.map(i=>G.nodes[i]).filter(n=>n.owner!==G.human),drag:()=>[myBase(),G.nodes[G.tt[0]]],
+   done:()=>G.nodes[G.tt[0]].owner===G.human},
+  {txt:()=>'Tap it and build <b>Energy ⚡</b>. Energy powers up your base: watch its number.',
+   setup(){need(15);},btn:'E',
+   hl:()=>[G.nodes[G.tt[0]]],tap:true,done:()=>G.nodes[G.tt[0]].type==='E'},
+  {txt:()=>'Capture <b>2 more</b> nodes.',
+   setup(){G.cap0=G.players[G.human].captures;G.tt=frontier(2).map(n=>n.id);},
+   hl:()=>G.tt.map(i=>G.nodes[i]).filter(n=>n.owner!==G.human),drag:()=>{const t=G.tt.map(i=>G.nodes[i]).find(n=>n.owner!==G.human);return t?[myBase(),t]:null;},
+   done:()=>G.players[G.human].captures-G.cap0>=2},
+  {txt:()=>'Tap one of them and build a <b>Defense tower</b>. It shields itself and its neighbours.',
+   setup(){need(10);},btn:'F',
+   hl:()=>MINE().filter(n=>n.type==='D'),tap:true,done:()=>MINE().some(n=>n.type==='F')},
+  {txt:()=>'Tap another node and build a second <b>Mother Base</b>: another attack beam.',
+   setup(){need(typeCost('M',G.human));},btn:'M',
+   hl:()=>MINE().filter(n=>n.type==='D'),tap:true,done:()=>MINE().filter(n=>n.type==='M').length>=2},
+  {txt:()=>'Tap a base and press <b>Rebalance</b> to share your Energy between both bases.',
+   btn:'rebalance',hl:()=>MINE().filter(n=>n.type==='M'),tap:true,done:()=>!!(G.did&&G.did.rebalance)},
+  {txt:()=>'Now push forward and <b>destroy the enemy base</b>. Chain captures toward it.',
+   hl:()=>{const e=enemyBase();return e?[e]:[];},drag:()=>{const e=enemyBase(),b=myBase();if(!e||!b)return null;const t=frontier(8).sort((x,y)=>Math.hypot(x.x-e.x,x.y-e.y)-Math.hypot(y.x-e.x,y.y-e.y))[0];return t?[b,t]:null;},
+   done:()=>false}];
 let coachHTML='';
 function updateCoach(){
   const el=$('coach');
-  if(!G||G.tut<0||G.over||G.human<0||G.intro){if(el.classList.contains('show')){el.classList.remove('show');coachHTML='';}return;}
-  while(G.tut<TUT.length&&!TUT[G.tut].last&&TUT[G.tut].done()){G.tut++;buzz(10);}
+  if(!G||!G.tutorial||G.tut<0||G.over||G.intro){if(el.classList.contains('show')){el.classList.remove('show');coachHTML='';}return;}
+  while(G.tut<TUT.length-1&&TUT[G.tut].done()){G.tut++;buzz(10);SFX.ui();const st=TUT[G.tut];if(st.setup)st.setup();}
   const s=TUT[G.tut];
-  const h=`<div class="k">TUTORIAL · ${G.tut+1}/${TUT.length}</div>${s.txt()}<div class="row">${s.last?'<button class="ok" data-c="ok">Got it</button>':'<button data-c="skip">Skip tutorial</button>'}</div>`;
+  const h=`<div class="k">TRAINING · ${G.tut+1}/${TUT.length}</div>${s.txt()}<div class="row"><button data-c="skip">Skip training</button></div>`;
   if(h!==coachHTML){el.innerHTML=h;coachHTML=h;}
-  const mb=G.nodes.filter(n=>n.owner===G.human);const my=mb.length?mb.reduce((a,n)=>a+SY(n),0)/mb.length:H;
+  const mb=MINE();const my=mb.length?mb.reduce((a,n)=>a+SY(n),0)/mb.length:H;
   el.classList.toggle("top",my>H*0.5); // keep the card away from your own territory
   el.classList.add('show');
 }
-function endTutorial(){if(!G)return;G.tut=-1;try{localStorage.setItem('energy2.tut','1');}catch(e){}updateCoach();}
-$('coach').addEventListener('click',e=>{const b=e.target.closest('button');if(b)endTutorial();});
+function markTutDone(){try{localStorage.setItem('energy2.tut','1');}catch(e){}}
+$('coach').addEventListener('click',e=>{const b=e.target.closest('button');if(b){markTutDone();toMenu();}});
+function startTutorial(){
+  setPlayerColor(cfg.color);
+  newGame(2,'tut',false,TUT_SEED,'T','sym','bases');
+  G.players[1].ai=false;G.tutorial=true;G.tut=0;G.did={};TUT[0].setup();
+  resetCam();closeMenu();launch();
+  toast('Training · a quick tour of the game');
+}
+const TUT_SEED=20261206;
+// pulsing rings on the nodes to use; a ghost finger shows drags, a TAP tag shows taps
 function drawTutHighlight(r){
-  const s=TUT[G.tut];if(!s)return;
-  const k=0.5+0.5*Math.sin(performance.now()/220);
+  const s=TUT[G.tut];if(!s||G.intro)return;
+  const t=performance.now(),k=0.5+0.5*Math.sin(t/220),c=COLORS[G.human];
   for(const n of s.hl()){
     const rr=(n.type==='M'?r*1.45:r)+10+k*6;
     ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.globalAlpha=0.35+0.5*(1-k);
     ctx.beginPath();ctx.arc(SX(n),SY(n),rr,0,Math.PI*2);ctx.stroke();
+    if(s.tap&&sel==null){ctx.globalAlpha=1;pill(SX(n),SY(n)-rr-12,'TAP',c);}
   }
   ctx.globalAlpha=1;
+  const dr=s.drag&&s.drag();
+  if(dr&&dr[0]&&dr[1]&&!drag&&sel==null){
+    const [a,b]=dr,ax=SX(a),ay=SY(a),bx=SX(b),by=SY(b),ph=(t/1600)%1,e=ph<0.75?ph/0.75:1,q=1-Math.pow(1-e,2);
+    ctx.strokeStyle=c;ctx.lineWidth=2;ctx.setLineDash([6,7]);ctx.globalAlpha=0.55;
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
+    const x=lerp(ax,bx,q),y=lerp(ay,by,q),fade=ph<0.75?1:1-(ph-0.75)/0.25;
+    ctx.globalAlpha=0.9*fade;ctx.globalCompositeOperation='lighter';ctx.drawImage(glow('#ffffff'),x-22,y-22,44,44);ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=fade;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  }
 }
 function drawThreats(r){
   G.threats=G.threats.filter(h=>G.time-h.time<1.2&&G.nodes[h.node].owner===G.human);
@@ -1275,12 +1441,15 @@ function updateHUD(){
   const pl=G.players[G.human];
   $('coins').textContent=Math.floor(pl.coins);
   const inc=$('inc');inc.textContent='+'+(pl.income*TEMPO).toFixed(2)+'/s';inc.className='pos';
-  const N=G.nodes.length,cnt=counts();let html='',neutral=N;
-  cnt.forEach((c,i)=>{neutral-=c;html+=`<div style="width:${c/N*100}%;background:${COLORS[i]};box-shadow:0 0 8px ${COLORS[i]}"></div>`;});
-  html+=`<div style="width:${neutral/N*100}%;background:${NEUTRAL}"></div>`;
-  $('terr').innerHTML=html;
-  $('legend').innerHTML=cnt.map((c,i)=>{const P=G.players[i];
-    return `<span style="color:${COLORS[i]};opacity:${P.alive?1:.35}">${i===G.human?'You':NAMES[i]} ${Math.round(c/N*100)}%${G.goal==='bases'?' · ⌂'+P.bases:''}</span>`;}).join('');
+  // territory bar: Bases goal → share between players only (100% = all owned nodes); Field goal → grey for neutral
+  const cnt=counts(),owned=cnt.reduce((a,b)=>a+b,0),field=G.goal==='field',N=field?G.nodes.length:Math.max(1,owned);
+  let html='';
+  cnt.forEach((c,i)=>{html+=`<div style="width:${c/N*100}%;background:${COLORS[i]};box-shadow:0 0 8px ${COLORS[i]}"></div>`;});
+  if(field)html+=`<div style="width:${(G.nodes.length-owned)/N*100}%;background:${NEUTRAL}"></div>`;
+  if($('terr').innerHTML!==html)$('terr').innerHTML=html;
+  // Mother Bases per player: a house in the player's colour and a count
+  const mh=G.players.map((P,i)=>`<div class="${P.alive?'':'out'}" style="--c:${COLORS[i]}"><svg viewBox="0 0 20 20"><path d="M2.5 9.5L10 3l7.5 6.5V17h-5v-5h-5v5h-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${P.bases}</div>`).join('');
+  if($('mbl').innerHTML!==mh)$('mbl').innerHTML=mh;
   updateCoach();
   if(sel!=null)refreshMenu();
 }
@@ -1291,7 +1460,11 @@ const ICON={
   D:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5" fill="currentColor"/></svg>',
   F:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 7.5L10 1.5l7.5 6z" fill="currentColor" stroke="none"/><rect x="4.5" y="7.5" width="11" height="4"/><path d="M6.5 11.5L4 19M13.5 11.5L16 19M5.5 15l9.5 4M14.5 15L5 19M2.5 19h15"/></svg>',
   E:'<svg viewBox="0 0 20 20"><path d="M12 1L4 11h5l-2 8 9-11h-6z" fill="currentColor"/></svg>',
-  M:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="10" y="14" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor" font-family="Orbitron,sans-serif">1</text></svg>'};
+  M:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="10" y="14" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor" font-family="Orbitron,sans-serif">1</text></svg>',
+  release:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6L5.5 3.5a3 3 0 00-4 4L4 10M12 14l2.5 2.5a3 3 0 004-4L16 10M7 13l-2 2M13 7l2-2M9 2v2M2 9h2M11 18v-2M18 11h-2"/></svg>',
+  rebalance:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M5 17h10M3 6h14M3 6l-2 5h4zM17 6l-2 5h4z"/></svg>',
+  reinforce:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.5" fill="currentColor"/><path d="M2 2l5 5M18 2l-5 5M2 18l5-5M18 18l-5-5M7 4v3H4M13 4v3h3M7 16v-3H4M13 16v-3h3"/></svg>',
+  stop:'<svg viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor"/></svg>'};
 function placeRadial(n){
   const rd=$('radial'),x=clamp(SX(n),80,W-80),y=clamp(SY(n),150,H-90);
   rd.style.left=x+'px';rd.style.top=y+'px';rd.style.display='block';
@@ -1300,6 +1473,7 @@ function nodeInfo(n){
   let s=T[n.type].name;
   if(n.type==='M')s+=' · power '+n.power+' ('+n.feeders+'⚡)';
   if(n.type==='E'&&n.feed>=0)s+=' · feeds base '+G.nodes[n.feed].power;
+  if(n.type==='E'&&n.idle)s+=' · idle';
   if(n.resist)s+=' · 🛡'+n.resist;
   if(n.iso)s+=' · CUT OFF';
   return s;
@@ -1308,13 +1482,21 @@ function openMenu(n){sel=n.id;refreshMenu();}
 function refreshMenu(){
   const n=G.nodes[sel];
   if(!n||n.owner!==G.human){closeMenu();return;}
-  const pl=G.players[G.human],c=COLORS[G.human];
-  const order=['F','E','M','D'],angs=[-150,-90,-30,90];
+  const pl=G.players[G.human],c=COLORS[G.human],tb=G.tutorial&&TUT[G.tut]?TUT[G.tut].btn:null;
   let h=`<div class="info" style="left:0;top:-104px">${nodeInfo(n)}</div>`;
+  if(n.type==='M'){
+    // a Mother Base is permanent: its menu routes Energy instead
+    const cmds=[['release','Release',-150],['rebalance','Rebalance',-90],['reinforce','Reinforce',-30]];
+    if(arrowOf(n.id))cmds.push(['stop','Stop beam',90]);
+    for(const [k,l,ang] of cmds){const a=ang*Math.PI/180,x=Math.cos(a)*72,y=Math.sin(a)*72;
+      h+=`<button class="rb cmd${tb===k?' tp':''}" style="left:${x}px;top:${y}px;--c:${c}" data-c="${k}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`;}
+    const rd=$('radial');if(rd.innerHTML!==h)rd.innerHTML=h;placeRadial(n);return;
+  }
+  const order=['F','E','M','D'],angs=[-150,-90,-30,90];
   order.forEach((t,i)=>{
     const a=angs[i]*Math.PI/180,x=Math.cos(a)*68,y=Math.sin(a)*68,cost=swapCost(n,t),cur=n.type===t;
     const cls=cur?'cur':pl.coins<cost?'off':'';
-    h+=`<button class="rb ${cls}" style="left:${x}px;top:${y}px;--c:${c}" data-t="${t}" aria-label="${T[t].name}">${ICON[t]}<span>${cur?'now':cost?cost:'free'}</span></button>`;
+    h+=`<button class="rb ${cls}${tb===t&&!cur?' tp':''}" style="left:${x}px;top:${y}px;--c:${c}" data-t="${t}" aria-label="${T[t].name}">${ICON[t]}<span>${cur?'now':cost?cost:'free'}</span></button>`;
   });
   const rd=$('radial');
   if(rd.innerHTML!==h)rd.innerHTML=h;
@@ -1325,6 +1507,13 @@ $('radial').addEventListener('pointerdown',e=>{
   e.stopPropagation();
   const b=e.target.closest('button');if(!b)return;
   const n=G.nodes[sel];if(!n)return;
+  if(b.dataset.c){
+    const k=b.dataset.c;
+    if(k==='stop'){cancelBase(n.id);toast('Beam stopped');buzz(8);closeMenu();return;}
+    const err=baseCmd(G.human,n.id,k);
+    if(err)toast(err);else{toast({release:'Energy released',rebalance:'Energy shared between your bases',reinforce:'All Energy routed here'}[k]+' · power '+n.power);buzz(10);SFX.ui();closeMenu();}
+    return;
+  }
   const t=b.dataset.t;if(n.type===t){closeMenu();return;}
   const err=hotSwap(G.human,n,t);
   if(err)toast(err);else{toast(T[t].name+' online');buzz(10);SFX.coin();closeMenu();}
@@ -1338,7 +1527,7 @@ function nodeAt(x,y){
   return best;
 }
 const ZMIN=0.6,ZMAX=3.5;
-function clampCam(){cam.z=clamp(cam.z,ZMIN,ZMAX);const lim=BS*cam.z*0.9+40;cam.x=clamp(cam.x,-lim,lim);cam.y=clamp(cam.y,-lim*ASPECT,lim*ASPECT);}
+function clampCam(){cam.z=clamp(cam.z,ZMIN,ZMAX);const lim=BS*cam.z*0.9+40;cam.x=clamp(cam.x,-lim,lim);cam.y=clamp(cam.y,-lim*(G&&G.asp||ASPECT),lim*(G&&G.asp||ASPECT));}
 cv.addEventListener('pointerdown',e=>{
   if(!G||G.over||G.bg)return;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
@@ -1361,7 +1550,6 @@ cv.addEventListener('pointerdown',e=>{
       const b=pickBase(d.origin);
       if(b<0){toast('Cut off from every Mother Base');return;}
       d.inspect=true;inspect={base:b,until:Infinity};buzz(12);
-      if(G.tut>=0)G.didInspect=true;
     },420);
   }else pan={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,node:n};
 });
@@ -1416,7 +1604,6 @@ $('zout').onclick=()=>zoomAt(1/1.3);
 $('zfit').onclick=resetCam;
 function tapNode(n){
   if(n.owner===G.human){
-    if(n.type==='M'&&arrowOf(n.id)){cancelBase(n.id);toast('Beam stopped');buzz(8);return;}
     openMenu(n);
   }else toast((n.owner<0?'Neutral':NAMES[n.owner])+' '+nodeInfo(n));
 }
@@ -1459,7 +1646,7 @@ let cfg={P:2,diff:'medium',size:'M',color:0,sym:'sym',goal:'bases',snd:'on',vib:
 try{const s=JSON.parse(localStorage.getItem('energy2.cfg')||'null');if(s)cfg=Object.assign(cfg,s);}catch(e){}
 if(!(cfg.P>=2&&cfg.P<=5))cfg.P=2;if(!DIFF[cfg.diff])cfg.diff='medium';if(!SIZES[cfg.size])cfg.size='M';
 if(!(cfg.color>=0&&cfg.color<PALETTE.length))cfg.color=0;
-if(!['sym','rand'].includes(cfg.sym))cfg.sym='sym';for(const k of ['snd','vib'])if(!['on','off'].includes(cfg[k]))cfg[k]='on';if(!['live','still'].includes(cfg.bg))cfg.bg='live';if(!['bases','field'].includes(cfg.goal))cfg.goal='bases';
+if(!['sym','rand','mess'].includes(cfg.sym))cfg.sym='sym';for(const k of ['snd','vib'])if(!['on','off'].includes(cfg[k]))cfg[k]='on';if(!['live','still'].includes(cfg.bg))cfg.bg='live';if(!['bases','field'].includes(cfg.goal))cfg.goal='bases';
 const NUMERIC={P:1,color:1};
 function saveCfg(){try{localStorage.setItem('energy2.cfg',JSON.stringify(cfg));}catch(e){}}
 function applyCfg(){
@@ -1517,7 +1704,7 @@ function drawPreview(){
   const c=$('pcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;
   c.width=w*DPR;c.height=h*DPR;const x=c.getContext('2d');x.scale(DPR,DPR);
   const save=G;newGame(cfg.P,cfg.diff,true,undefined,cfg.size,cfg.sym,cfg.goal);const g=G;G=save;
-  const s=Math.min(w*0.46,h*0.47/ASPECT),cx=w/2,cy=h/2;
+  const s=Math.min(w*0.46,h*0.47/g.asp),cx=w/2,cy=h/2;
   const nr=Math.max(2.2,Math.min(4.5,g.sp*s*0.3));
   x.lineWidth=1.5;
   for(const n of g.nodes)for(const v of g.adj[n.id]){if(v<n.id)continue;const m=g.nodes[v];x.strokeStyle='#1b2338';x.beginPath();x.moveTo(cx+n.x*s,cy+n.y*s);x.lineTo(cx+m.x*s,cy+m.y*s);x.stroke();}
@@ -1589,14 +1776,17 @@ function setupEnd(win){
 function start(seed){
   setPlayerColor(cfg.color);
   newGame(cfg.P,cfg.diff,false,typeof seed==='number'?seed:undefined,cfg.size,cfg.sym,cfg.goal);cam.z=1;cam.x=0;cam.y=0;closeMenu();
-  G.tut=localStorage.getItem("energy2.tut")==="1"?-1:0;G.didInspect=false;
+  launch();
+  toast(cfg.goal==='bases'?'Destroy every enemy Mother Base · drag from your base to attack':'Wipe every rival off the field · drag from your base to attack');
+}
+// shared by real games and the training game
+function launch(){
   setupIntro();
   document.documentElement.style.setProperty('--pc',COLORS[0]);
   const mn=$('menu');
   if(!mn.classList.contains('hide')){mn.classList.add('leave');setTimeout(()=>{mn.classList.add('hide');mn.classList.remove('leave');},450);}
   ['pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));document.body.classList.remove('inmenu','livebg');
   setFrozen(false);setSpeed(cfg.spd??6);layout();
-  if(G.tut<0)toast(cfg.goal==='bases'?'Destroy every enemy Mother Base · drag from your base to attack':'Wipe every rival off the field · drag from your base to attack');
 }
 function setSpeed(i){
   i=clamp(i|0,0,SPEEDS.length-1);const s=SPEEDS[i];if(G)G.speed=s;
@@ -1612,23 +1802,25 @@ function setFrozen(on){
 $('pauseBtn').onclick=()=>{if(G)setFrozen(!G.paused);};
 $('hamBtn').onclick=()=>{if(!G||G.over)return;setFrozen(true);closeMenu();$('pauseOv').classList.remove('hide');};
 $('resumeBtn').onclick=()=>{$('pauseOv').classList.add('hide');setFrozen(false);};
-$('restartBtn').onclick=()=>start(G?G.seed:undefined);
-$('regenBtn').onclick=()=>start();
+$('restartBtn').onclick=()=>G&&G.tutorial?startTutorial():start(G?G.seed:undefined);
+$('regenBtn').onclick=()=>G&&G.tutorial?startTutorial():start();
 {let busy=false;const sb=$('startBtn');
  sb.onclick=()=>{if(busy)return;busy=true;sb.classList.add('charge');SFX.charge();buzz(15);
-   setTimeout(()=>{start();setTimeout(()=>{sb.classList.remove('charge');busy=false;},500);},380);};}
-$('againBtn').onclick=()=>start();
+   setTimeout(()=>{let first=true;try{first=localStorage.getItem('energy2.tut')!=='1';}catch(e){}
+     if(first)startTutorial();else start();setTimeout(()=>{sb.classList.remove('charge');busy=false;},500);},380);};}
+$('againBtn').onclick=()=>G&&G.tutorial&&G.winner!==G.human?startTutorial():start();
 const toMenu=()=>{SFX.humOff();startBg();closeMenu();igniteTitle();setFrozen(false);['pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');document.body.classList.add('inmenu');drawPreview();syncColour();updateCoach();};
-$("tutBtn").onclick=()=>{try{localStorage.removeItem("energy2.tut");}catch(e){}toast("Tutorial will run next game");};
+$("tutBtn").onclick=()=>startTutorial();
 $('quitBtn').onclick=toMenu;$('menuBtn').onclick=toMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){SFX.pause();if(G&&!G.over&&!G.bg)setFrozen(true);}else SFX.resume();});
 function onGameOver(){
   if(G.human<0)return;
-  if(G.tut>=0)endTutorial();
+  if(G.tutorial)markTutDone();
   closeMenu();drag=null;inspect=null;SFX.humOff();
   const win=G.winner===G.human,pl=G.players[G.human];
   setupEnd(win);
-  const t=$('endTitle');t.textContent=win?'VICTORY':'DEFEAT';t.style.color=win?'#39FF14':'#FF0055';
+  const t=$('endTitle');t.textContent=G.tutorial?(win?'TRAINING COMPLETE':'TRY AGAIN'):win?'VICTORY':'DEFEAT';t.style.color=win?'#39FF14':'#FF0055';
+  $('againBtn').textContent=G.tutorial&&win?'PLAY FOR REAL':'PLAY AGAIN';
   const real=G.time/TEMPO;
   const secs=Math.floor(real),fmtT=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
   const rows=[['Match time',secs,fmtT],['Peak territory',Math.round(pl.peak/G.nodes.length*100),v=>Math.round(v)+'%'],
