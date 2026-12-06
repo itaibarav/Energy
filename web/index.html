@@ -500,7 +500,7 @@ function newGame(P,diff,allAI,seed,size='M',sym='sym',goal='bases'){
   }
   G={P,diff,seed,size,sym,goal,sp:m.sp,asp:m.asp||ASPECT,D:DIFF[diff],nodes,adj:m.adj,players,arrows:[],time:0,speed:1,paused:false,over:false,
      human:allAI?-1:0,threats:[],fx:[],net:null,tut:-1,tutorial:false,
-     rec:[],ev:[],recT:0,trk:{built:{F:0,E:0,M:0},minOwned:99,maxPow:0}};
+     rec:[],ev:[],recT:0,trk:{built:{F:0,E:0,M:0},minOwned:99,maxPow:0,maxMB:1}};
   computeNet();
 }
 
@@ -1497,7 +1497,7 @@ let hudT=0;
 function updateHUD(){
   if(!G||G.human<0)return;
   const pl=G.players[G.human];
-  if(G.trk&&!G.over){if(G.time>15)G.trk.minOwned=Math.min(G.trk.minOwned,pl.owned);for(const n of G.nodes)if(n.owner===G.human&&n.type==='M')G.trk.maxPow=Math.max(G.trk.maxPow,n.power);}
+  if(G.trk&&!G.over){if(G.time>15)G.trk.minOwned=Math.min(G.trk.minOwned,pl.owned);let mb=0;for(const n of G.nodes)if(n.owner===G.human&&n.type==='M'){mb++;G.trk.maxPow=Math.max(G.trk.maxPow,n.power);}G.trk.maxMB=Math.max(G.trk.maxMB,mb);}
   $('coins').textContent=Math.floor(pl.coins);
   const inc=$('inc');inc.textContent='+'+(pl.income*TEMPO).toFixed(2)+'/s';inc.className='pos';
   // territory bar: Bases goal → share between players only (100% = all owned nodes); Field goal → grey for neutral
@@ -1959,7 +1959,7 @@ const BADGES=[
   {id:'insane',name:'Overthrown',desc:'Beat Overlord'},
   {id:'blitz',name:'Blitz',desc:'Win in under 3 minutes'},
   {id:'walls',name:'No walls',desc:'Win without a Defense tower'},
-  {id:'spear',name:'Lone spear',desc:'Win without a second Mother Base'},
+  {id:'spear',name:'Lone spear',desc:'Win with no more than 2 Mother Bases'},
   {id:'crowd',name:'Last one standing',desc:'Win a 4 or 5 player game'},
   {id:'mess',name:'Chaos tamer',desc:'Win on a Mess map'},
   {id:'field',name:'Total control',desc:'Win in Field mode'},
@@ -1975,7 +1975,7 @@ function recordResult(win){
   lv.p++;if(win){lv.w++;if(!lv.best||secs<lv.best)lv.best=secs;}
   const got=[],give=id=>{if(!st.badges[id]){st.badges[id]=Date.now();got.push(BADGES.find(b=>b.id===id));}};
   if(win){give('first');give(G.diff);
-    if(secs<180)give('blitz');if(!t.built.F)give('walls');if(!t.built.M)give('spear');
+    if(secs<180)give('blitz');if(!t.built.F)give('walls');if(t.maxMB<=2)give('spear');
     if(G.P>=4)give('crowd');if(G.sym==='mess')give('mess');if(G.goal==='field')give('field');if(t.minOwned<=3)give('comeback');}
   if(t.maxPow>=10)give('power');
   saveStats(st);
