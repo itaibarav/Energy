@@ -243,10 +243,10 @@ h1.ign .lt{animation:ignite 1s linear both}
     <li><b>Goal</b> (set in the menu): <b>Bases</b> — destroy every enemy Mother Base; a player with no base is out. <b>Field</b> — wipe every rival off the board.</li>
     <li>The number on a <b>Mother Base</b> is its <b>power</b>: 1 + the value of the Energy nodes feeding it. Network value: 1⚡=1 · 2⚡=2 · 3⚡=4 · 4⚡=5 · 5⚡=7 · every 2 more ⚡ add a bonus — so concentrate your Energy!</li>
     <li>A new <b>Energy</b> node feeds the nearest base automatically (dots flow along the pipes into it). <b>Drag an Energy node</b> onto another base — or onto an Energy node of another network — to re-route it there.</li>
-    <li><b>Drag from a base</b> onto a node up to 5 steps away to attack it (swipe across several to chain). A <b>friction point</b> appears on the line between the two nodes and moves toward the weaker side, faster when the gap is bigger. Bases on the same target add up. Two bases firing at each other along the same line push against each other.</li>
-    <li>Drag from a base onto <b>your own</b> node to reinforce it: its power pushes back. Mother Bases have +1 built-in resistance.</li>
+    <li><b>Drag from a base</b> onto a node up to 5 steps away to attack it (swipe across several to chain). A <b>friction point</b> appears on the line between the two nodes and moves toward the weaker side, faster when the gap is bigger. Bases on the same target add up. Two bases firing at each other along the same line push against each other. Damage stays on a node for a while, and the next attacker carries on from it. When several players hit the same node, the strongest takes it when it falls (on a tie, whoever started first).</li>
+    <li>Drag from a base onto <b>your own</b> node to reinforce it: its power pushes back. A Mother Base that is not firing defends with <b>all its power</b>; while it fires, it has +1 resistance.</li>
     <li><b>Tap a Mother Base</b> once to <b>stop its beam</b>. <b>Double-tap</b> it for: <b>Release</b> sends its Energy away (power drops to 1), <b>Rebalance</b> shares Energy evenly between your bases, <b>Reinforce</b> pulls all Energy into this base.</li>
-    <li>Tap a node to build. <b>Defense tower</b> (10): +1 resistance to itself and every linked node of yours; towers stack. <b>Energy</b> (15): raises base power. <b>Mother Base</b> (25, then more each time): another beam. Every change costs full price. A Mother Base is permanent; when it is captured it returns to neutral.</li>
+    <li>Tap a node to build. <b>Defense tower</b> (10): +2 resistance to itself and +1 to every linked node of yours; towers stack. <b>Energy</b> (15): raises base power. <b>Mother Base</b> (25, then more each time): another beam. Every change costs full price. A Mother Base is permanent; whoever defeats it takes the node.</li>
     <li>Income: every connected node earns the same <span data-r="0.5"></span>/s; more nodes, more coins. You start with 25.</li>
     <li>Nodes cut off from all your bases stop earning and fade to neutral. Cut their bridges!</li>
     <li><b>❚❚</b> freezes the game while you plan · <b>☰</b> menu · speed slider 0.1×–4× · pinch or + / − to zoom, drag empty space to pan.</li>
@@ -533,11 +533,11 @@ function computeNet(){
   }
   G.net={comp};
   for(const n of nodes){n.iso=n.owner>=0&&comp[n.owner][n.id]<0;n.resist=0;n.lum=0;}
-  // Defense towers: +1 resistance to themselves and every linked node of theirs (stacking)
-  // a Mother Base has +1 built-in resistance
+  // Defense towers: +2 resistance to themselves, +1 to every linked node of theirs (stacking)
+  // a Mother Base has +1 built-in resistance (an idle one defends with all its power: see the friction step)
   for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='M')n.resist+=1+(G.D.armor&&G.players[n.owner].ai?G.D.armor:0);
   for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='F'){
-    n.resist++;for(const v of adj[n.id]){const m=nodes[v];if(m.owner===n.owner&&!m.iso)m.resist++;}
+    n.resist+=2;for(const v of adj[n.id]){const m=nodes[v];if(m.owner===n.owner&&!m.iso)m.resist++;}
   }
   // Energy feeding: keep the chosen base if still connected, else the nearest base
   const cnt={};
@@ -688,8 +688,7 @@ function capture(t,p){
   const prev=t.owner,wasM=t.type==='M';
   for(const a of G.arrows.slice())if(a.base===t.id)removeArrow(a);
   if(wasM&&G.ev)G.ev.push({t:G.time,k:'base',who:prev,by});
-  if(wasM)p=-1; // a captured Mother Base is destroyed: the node returns to neutral
-  t.owner=p;t.type='D';t.prog=0;t.progBy=-1;t.feed=-1;t.idle=false;t.flash=1;t.front=null;
+  t.owner=p;t.type='D';t.prog=0;t.progBy=-1;t.hit=null;t.feed=-1;t.idle=false;t.flash=1;t.front=null;
   const col=p>=0?COLORS[p]:COLORS[prev]||NEUTRAL;
   G.fx.push({x:t.x,y:t.y,c:col,t:0,big:wasM});
   if(p>=0)for(const v of G.adj[t.id])G.fx.push({kind:'spark',a:t.id,b:v,c:col,t:0});
@@ -742,30 +741,35 @@ function step(dt){
   for(const [tid,list] of atk){
     const t=nodes[tid];if(!list.length)continue;
     const by=new Map();
-    for(const a of list){const e=by.get(a.owner)||{pow:0,srcs:new Set()};e.pow+=nodes[a.base].power;e.srcs.add(a.src);by.set(a.owner,e);}
-    const sides=[...by.entries()].sort((x,y)=>y[1].pow-x[1].pow);
+    // every attacker damages the node; the strongest side leads (on a tie, the side that started first)
+    // and takes the node when it falls. Damage is shared: a new attacker carries on from it.
+    t.hit=t.hit||{};
+    for(const a of list){const e=by.get(a.owner)||{pow:0,srcs:new Set(),best:-1};const bp=nodes[a.base].power;e.pow+=bp;e.srcs.add(a.src);
+      if(e.best<0||bp>nodes[e.best].power)e.best=a.base;by.set(a.owner,e);if(t.hit[a.owner]==null)t.hit[a.owner]=G.time;}
+    const sides=[...by.entries()].sort((x,y)=>y[1].pow-x[1].pow||t.hit[x[0]]-t.hit[y[0]]);
     const [q,top]=sides[0];
+    let tot=0;const srcs=new Set();for(const [,e] of sides){tot+=e.pow;e.srcs.forEach(v=>srcs.add(v));}
     let def=0;
     if(t.owner>=0){
       def+=t.resist+(rein.get(tid)||0);
-      for(const a of G.arrows)if(a.kind==='atk'&&a.owner===t.owner&&a.src===tid&&top.srcs.has(a.target))def+=nodes[a.base].power;
+      // a Mother Base that is not firing defends with all its power (in place of its +1)
+      if(t.type==='M'&&!t.iso&&!G.arrows.some(a=>a.base===tid))def+=t.power-1;
+      for(const a of G.arrows)if(a.kind==='atk'&&a.owner===t.owner&&a.src===tid&&srcs.has(a.target))def+=nodes[a.base].power;
     }
-    for(let i=1;i<sides.length;i++)def+=sides[i][1].pow;
-    const net=top.pow-def,tough=T[t.type].tough;
-    t.front={q,src:[...top.srcs][0],top:top.pow,def,net,time:G.time};
+    const net=tot-def,tough=T[t.type].tough;
+    t.front={q,src:[...top.srcs][0],top:tot,def,net,time:G.time};
     touched.add(tid);
     if(net>0){
-      const d=net*K_CAP/tough*dt;
-      if(t.progBy!==q&&t.prog>0){t.prog-=d;if(t.prog<0){t.progBy=q;t.prog=-t.prog;}}
-      else{t.progBy=q;t.prog+=d;}
+      t.progBy=q;t.prog+=net*K_CAP/tough*dt;
       if(t.owner===G.human&&q!==G.human)threat(t,q);
-      if(t.progBy===q&&t.prog>=1)capture(t,q);
+      if(t.prog>=1){G.lastHit={p:q,base:top.best,time:G.time};capture(t,q);}
     }else t.prog=Math.max(0,t.prog-(REGEN-net*K_CAP)/tough*dt);
   }
   // recovery and isolation decay
   for(const n of nodes){
     if(n.flash>0)n.flash=Math.max(0,n.flash-dt*1.5);
     if(touched.has(n.id))continue;
+    n.hit=null;
     if(n.owner>=0&&n.iso){
       if(n.progBy!==-1){n.progBy=-1;n.prog=0;}
       n.prog+=ISO_DECAY*dt;
@@ -806,8 +810,9 @@ function valueOf(t){
 // what side p has to overcome at t, besides other attackers
 function defenseOf(t,p){
   let d=t.owner>=0?t.resist:0;
+  if(t.owner>=0&&t.type==='M'&&!t.iso&&!G.arrows.some(a=>a.base===t.id))d+=t.power-1; // idle base defends with all its power
   for(const a of G.arrows){
-    // rival attackers on the same node push against p too
+    // rival attackers add damage, but the stronger side takes the node: p has to out-power them
     if(a.kind==='atk'&&a.owner!==p&&a.owner!==t.owner&&a.target===t.id){d+=G.nodes[a.base].power;continue;}
     if(t.owner<0||a.owner!==t.owner)continue;
     if(a.kind==='heal'&&a.target===t.id)d+=G.nodes[a.base].power;
@@ -874,7 +879,7 @@ function aiTarget(p){
       const pow=b.power+(D.combine?ownPowOn(p,t,b.id):0);
       const net=pow-defenseOf(t,p);
       if(net<=0)continue;
-      const time=T[t.type].tough*(1-(t.progBy===p?t.prog:0))/(net*K_CAP);
+      const time=T[t.type].tough*(1-t.prog)/(net*K_CAP);
       let s=valueOf(t)/(time+2)-path.length*0.2;
       if(D.focus&&G.human>=0&&t.owner===G.human)s*=1.6; // Overlord: everyone goes for you
       if(cur&&cur.kind==='atk'&&cur.target===t.id)s*=1.3;
@@ -954,7 +959,7 @@ function along(pts,segs,d){
 function segLens(pts){const s=[];let t=0;for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);s.push(L);t+=L;}return [s,t];}
 // where the friction point sits on the line src → t (0 = at src, 1 = at t)
 function frontK(srcId,t,q){
-  const u=G.nodes[srcId],pt=t.progBy===q?t.prog:0,pu=t.owner>=0&&u&&u.progBy===t.owner?u.prog:0;
+  const u=G.nodes[srcId],pt=t.prog,pu=t.owner>=0&&u&&u.progBy===t.owner?u.prog:0;
   return clamp(0.5+0.5*(pt-pu),0.04,0.96);
 }
 function render(){
@@ -1110,6 +1115,7 @@ function drawEnd(r,pnow){
       ctx.globalAlpha=0.35+0.5*(1-k);ctx.drawImage(glow(c),x-s,y-s,s*2,s*2);}
     ctx.globalCompositeOperation='source-over';
     for(const n of G.nodes){const d=Math.hypot(n.x-f.ox,n.y-f.oy);if(d>R)continue;
+      if(n.owner!==G.human){n.owner=G.human;n.prog=0;n.progBy=-1;n.iso=false;n.flash=1;}
       ctx.strokeStyle=c;ctx.lineWidth=2.6;ctx.globalAlpha=0.9;ctx.beginPath();ctx.arc(SX(n),SY(n),n.type==='M'?r*1.45:r,0,Math.PI*2);ctx.stroke();}
   }else{
     for(const n of G.nodes){const k=clamp((e-f.rank.get(n.id)*1.3)/0.25,0,1);if(k<=0)continue;
@@ -1292,7 +1298,7 @@ function drawInspect(r){
     ctx.strokeStyle=col;ctx.lineWidth=2;ctx.globalAlpha=0.6+0.4*pulse;ctx.setLineDash([4,4]);
     ctx.beginPath();ctx.arc(SX(t),SY(t),rr+7,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
     let txt;
-    if(ok){const s=T[t.type].tough*(1-(t.progBy===p?t.prog:0))/(net*K_CAP)/TEMPO/(G.speed||1);txt='~'+(s<10?s.toFixed(1):Math.round(s))+'s';}
+    if(ok){const s=T[t.type].tough*(1-t.prog)/(net*K_CAP)/TEMPO/(G.speed||1);txt='~'+(s<10?s.toFixed(1):Math.round(s))+'s';}
     else txt='✕ need '+(def+1);
     pill(SX(t),SY(t)+rr+17,txt,col);
   }
@@ -1838,23 +1844,28 @@ function setupIntro(){
   for(const n of G.nodes)n.dl=n.dl/(mx||1)*0.8;
   G.intro={t0:performance.now(),dur:1.25,ox:b.x,oy:b.y,mx};
 }
-// End: victory floods the board in your colour from your base; defeat switches the network off node by node
+// End: victory floods the board in your colour from the base that landed the winning blow,
+// painting over every other colour; defeat switches the network off node by node
 function setupEnd(win){
-  const mine=G.nodes.filter(n=>n.owner===G.human),src=mine.find(n=>n.type==='M')||mine[0]||{x:0,y:0};
+  const mine=G.nodes.filter(n=>n.owner===G.human);
+  const lh=G.lastHit&&G.lastHit.p===G.human?G.nodes[G.lastHit.base]:null;
+  const src=(win&&lh)||mine.find(n=>n.type==='M')||mine[0]||{x:0,y:0};
+  if(win){G.arrows=[];for(const n of G.nodes)n.front=null;}
   let mx=0;for(const n of G.nodes)mx=Math.max(mx,Math.hypot(n.x-src.x,n.y-src.y));
   const order=G.nodes.map(n=>n.id).sort((a,b)=>((a*7919)%97)-((b*7919)%97));
   const rank=new Map(order.map((id,i)=>[id,i/order.length]));
   G.endFx={t0:performance.now(),win,ox:src.x,oy:src.y,mx:mx||1,rank};
 }
 // seed given → same map again (Restart); no seed → freshly generated map
-function start(seed){
+function start(seed,restarted){
   setPlayerColor(cfg.color);
-  newGame(cfg.P,cfg.diff,false,typeof seed==='number'?seed:undefined,cfg.size,cfg.sym,cfg.goal);cam.z=1;cam.x=0;cam.y=0;closeMenu();
+  newGame(cfg.P,cfg.diff,false,typeof seed==='number'?seed:undefined,cfg.size,cfg.sym,cfg.goal);G.restarted=!!restarted;cam.z=1;cam.x=0;cam.y=0;closeMenu();
   launch();
   toast(cfg.goal==='bases'?'Destroy every enemy Mother Base · drag from your base to attack':'Wipe every rival off the field · drag from your base to attack');
 }
 // shared by real games and the training game
 function launch(){
+  const adv=document.querySelector('details.adv');if(adv)adv.open=false;
   setupIntro();
   document.documentElement.style.setProperty('--pc',COLORS[0]);
   const mn=$('menu');
@@ -1876,7 +1887,7 @@ function setFrozen(on){
 $('pauseBtn').onclick=()=>{if(G)setFrozen(!G.paused);};
 $('hamBtn').onclick=()=>{if(!G||G.over)return;setFrozen(true);closeMenu();$('pauseOv').classList.remove('hide');};
 $('resumeBtn').onclick=()=>{$('pauseOv').classList.add('hide');setFrozen(false);};
-$('restartBtn').onclick=()=>G&&G.tutorial?startTutorial():start(G?G.seed:undefined);
+$('restartBtn').onclick=()=>G&&G.tutorial?startTutorial():start(G?G.seed:undefined,true);
 $('regenBtn').onclick=()=>G&&G.tutorial?startTutorial():start();
 {let busy=false;const sb=$('startBtn');
  sb.onclick=()=>{if(busy)return;busy=true;sb.classList.add('charge');SFX.charge();buzz(15);
@@ -1886,7 +1897,7 @@ $('againBtn').onclick=()=>stopReplay()||G&&G.tutorial&&G.winner!==G.human?startT
 const toMenu=()=>{SFX.humOff();stopReplay();startBg();closeMenu();igniteTitle();setFrozen(false);['pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');document.body.classList.add('inmenu');drawPreview();syncColour();updateCoach();};
 $("tutBtn").onclick=()=>startTutorial();
 $('quitBtn').onclick=toMenu;$('menuBtn').onclick=toMenu;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){SFX.pause();if(G&&!G.over&&!G.bg)setFrozen(true);}else SFX.resume();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){const adv=document.querySelector('details.adv');if(adv)adv.open=false;SFX.pause();if(G&&!G.over&&!G.bg)setFrozen(true);}else SFX.resume();});
 function onGameOver(){
   if(G.human<0)return;
   if(G.tutorial)markTutDone();
@@ -1953,17 +1964,23 @@ function drawReplay(now){
 // ---- stats & badges (kept on this device) ----
 const BADGES=[
   {id:'first',name:'First light',desc:'Win a game'},
+  {id:'w10',name:'Veteran',desc:'Win 10 games'},
+  {id:'w25',name:'Commander',desc:'Win 25 games'},
+  {id:'w50',name:'Warlord',desc:'Win 50 games'},
+  {id:'w100',name:'Legend',desc:'Win 100 games'},
   {id:'easy',name:'Boot camp',desc:'Beat Recruit'},
   {id:'medium',name:'Outmanoeuvred',desc:'Beat Tactician'},
   {id:'hard',name:'Checkmate',desc:'Beat Grandmaster'},
   {id:'insane',name:'Overthrown',desc:'Beat Overlord'},
-  {id:'blitz',name:'Blitz',desc:'Win in under 3 minutes'},
+  {id:'blitz',name:'Blitz',desc:'Win in under 2 minutes'},
   {id:'walls',name:'No walls',desc:'Win without a Defense tower'},
   {id:'spear',name:'Lone spear',desc:'Win with no more than 2 Mother Bases'},
   {id:'crowd',name:'Last one standing',desc:'Win a 4 or 5 player game'},
+  {id:'big',name:'Go big',desc:'Win on a Huge map'},
   {id:'mess',name:'Chaos tamer',desc:'Win on a Mess map'},
   {id:'field',name:'Total control',desc:'Win in Field mode'},
   {id:'comeback',name:'Comeback',desc:'Win after dropping to 3 nodes'},
+  {id:'never',name:'Never give up',desc:'Win after restarting the same map'},
   {id:'power',name:'Overcharged',desc:'Power one base up to 10'}];
 const LEVELS=['easy','medium','hard','insane'];
 function loadStats(){let st=null;try{st=JSON.parse(localStorage.getItem('energy2.stats')||'null');}catch(e){}
@@ -1975,16 +1992,37 @@ function recordResult(win){
   lv.p++;if(win){lv.w++;if(!lv.best||secs<lv.best)lv.best=secs;}
   const got=[],give=id=>{if(!st.badges[id]){st.badges[id]=Date.now();got.push(BADGES.find(b=>b.id===id));}};
   if(win){give('first');give(G.diff);
-    if(secs<180)give('blitz');if(!t.built.F)give('walls');if(t.maxMB<=2)give('spear');
-    if(G.P>=4)give('crowd');if(G.sym==='mess')give('mess');if(G.goal==='field')give('field');if(t.minOwned<=3)give('comeback');}
+    if(secs<120)give('blitz');if(!t.built.F)give('walls');if(t.maxMB<=2)give('spear');
+    if(G.P>=4)give('crowd');if(G.sym==='mess')give('mess');if(G.goal==='field')give('field');if(G.size==='XL')give('big');if(G.restarted)give('never');
+    const wins=LEVELS.reduce((a,l)=>a+st.lv[l].w,0);for(const k of [10,25,50,100])if(wins>=k)give('w'+k);if(t.minOwned<=3)give('comeback');}
   if(t.maxPow>=10)give('power');
   saveStats(st);
   if(got.length){buzz([20,40,20]);}
   return got;
 }
+const bStar=(cx,cy,R,r,n)=>{let d='';for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,k=i%2?r:R;d+=(i?'L':'M')+(cx+Math.cos(a)*k).toFixed(2)+' '+(cy+Math.sin(a)*k).toFixed(2);}return d+'z';};
+const bS=(c,w=2)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const bNum=(t,sz=11)=>c=>`<text x="16" y="${16+sz*0.39}" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="800" font-size="${sz}" fill="${c}">${t}</text>`;
+const BICON={
+  first:c=>`<path d="M17.5 8L11 17.5h4.5L14 24l7-9.5h-4.5z" fill="${c}"/>`,
+  w10:bNum('10'),w25:bNum('25'),w50:bNum('50'),w100:bNum('100',8.5),
+  easy:c=>`<path d="M10 18.5l6-5 6 5" ${bS(c,2.8)}/>`,
+  medium:c=>`<path d="M10 15l6-5 6 5M10 21.5l6-5 6 5" ${bS(c,2.6)}/>`,
+  hard:c=>`<path d="M11 12.5l5-3.8 5 3.8M11 17.5l5-3.8 5 3.8M11 22.5l5-3.8 5 3.8" ${bS(c,2.3)}/>`,
+  insane:c=>`<path d="M9.5 21l-1.2-9 4.4 3.6L16 9.5l3.3 6.1 4.4-3.6-1.2 9zM9.5 24h13" ${bS(c)}/>`,
+  blitz:c=>`<circle cx="16" cy="18" r="6.5" ${bS(c)}/><path d="M16 18l2.6-3M14 9h4M16 9v2.5" ${bS(c)}/>`,
+  walls:c=>`<path d="M11 24V12h2v2.2h2V12h2v2.2h2V12h2v12z" ${bS(c,1.7)}/><path d="M8.5 9l15 15" ${bS(c,2.2)}/>`,
+  spear:c=>`<path d="M9 23L20 12" ${bS(c,2.2)}/><path d="M24 8l-1.4 6.6-5.2-5.2z" fill="${c}"/><path d="M10.5 18.5l3 3" ${bS(c,1.6)}/>`,
+  crowd:c=>`<circle cx="16" cy="16" r="3.4" fill="${c}"/>${[[10,10],[22,10],[10,22],[22,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" ${bS(c,1.4)} opacity=".55"/>`).join('')}`,
+  big:c=>`<path d="M9 13V9h4M23 13V9h-4M9 19v4h4M23 19v4h-4M9 9l4.5 4.5M23 9l-4.5 4.5M9 23l4.5-4.5M23 23l-4.5-4.5" ${bS(c,1.9)}/>`,
+  mess:c=>`<path d="M9 19c2-6 7-8 9-4s-5 7-6 3 6-8 10-4c2 2-1 7-4 7" ${bS(c,1.9)}/>`,
+  field:c=>`<path d="M10 10h12M10 16h12M10 22h12M10 10v12M16 10v12M22 10v12" ${bS(c,1.1)} opacity=".6"/>${[10,16,22].map(y=>[10,16,22].map(x=>`<circle cx="${x}" cy="${y}" r="1.9" fill="${c}"/>`).join('')).join('')}`,
+  comeback:c=>`<path d="M8 12l5 7.5 3-3 7-7M18.5 9.5H23V14" ${bS(c)}/>`,
+  never:c=>`<path d="M21.5 11.5A7 7 0 1 0 23 17" ${bS(c,2.1)}/><path d="M22.5 7.5v4.5H18" ${bS(c,2.1)}/>`,
+  power:c=>`<path d="${bStar(16,16,8.2,3.4,8)}" fill="${c}"/>`};
 function badgeIcon(b,on){
-  const c=on?'var(--pc,#00F0FF)':'#55607e';
-  return `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#070b16" stroke="${c}" stroke-width="2"/><path d="M17.5 8L11 17.5h4.5L14 24l7-9.5h-4.5z" fill="${c}"/></svg>`;
+  const c=on?'var(--pc,#00F0FF)':'#55607e',g=BICON[b.id];
+  return `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#070b16" stroke="${c}" stroke-width="2"/>${g?g(c):''}</svg>`;
 }
 const fmtS=v=>v?Math.floor(v/60)+':'+String(v%60).padStart(2,'0'):'–';
 function showStats(){
