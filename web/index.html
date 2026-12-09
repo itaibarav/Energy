@@ -302,10 +302,12 @@ const DIFF={
   easy:  {label:'Recruit',    tick:3.2,combine:false,siege:false,feeds:false,towers:false,peace:45,builds:1},
   medium:{label:'Tactician',  tick:1.6,combine:false,siege:true,feeds:false,towers:true, peace:20,builds:1},
   hard:  {label:'Grandmaster',tick:0.8,combine:true, siege:true,feeds:true, towers:true, peace:0, builds:2},
-  // Overlord: thinks 60% faster, earns 1.5×, starts richer, bases +1 armour, gangs up on you and re-routes Energy every 3 s
-  insane:{label:'Overlord',   tick:0.5,combine:true, siege:true,feeds:true, towers:true, peace:0, builds:3,eco:1.5,bonus:15,armor:1,focus:true,feedEvery:3},
+  // Overlord: same economy as you, it only thinks better: 60% faster, up to 3 builds a turn, re-routes Energy every 3 s
+  insane:{label:'Overlord',   tick:0.5,combine:true, siege:true,feeds:true, towers:true, peace:0, builds:3,feedEvery:3},
   tut:   {label:'Training',   tick:99, combine:false,siege:false,feeds:false,towers:false,peace:0, builds:0}};
 // network value of n Energy nodes feeding one base: 1,2,4,5,7,8,10…
+// a player may carry its own difficulty (used by test matches between two AI levels)
+const PD=pl=>pl.D||G.D;
 function netValue(n){return n<3?n:n+1+Math.floor((n-3)/2);}
 
 const rand=Math.random;
@@ -535,7 +537,7 @@ function computeNet(){
   for(const n of nodes){n.iso=n.owner>=0&&comp[n.owner][n.id]<0;n.resist=0;n.lum=0;}
   // Defense towers: +2 resistance to themselves, +1 to every linked node of theirs (stacking)
   // a Mother Base has +1 built-in resistance (an idle one defends with all its power: see the friction step)
-  for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='M')n.resist+=1+(G.D.armor&&G.players[n.owner].ai?G.D.armor:0);
+  for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='M'){const D=PD(G.players[n.owner]);n.resist+=1+(D.armor&&G.players[n.owner].ai?D.armor:0);}
   for(const n of nodes)if(n.owner>=0&&!n.iso&&n.type==='F'){
     n.resist+=2;for(const v of adj[n.id]){const m=nodes[v];if(m.owner===n.owner&&!m.iso)m.resist++;}
   }
@@ -714,7 +716,7 @@ function step(dt){
   // economy
   for(const pl of players)pl.income=0;
   for(const n of nodes)if(n.owner>=0&&!n.iso)players[n.owner].income+=T[n.type].inc;
-  if(G.D.eco)for(const pl of players)if(pl.ai)pl.income*=G.D.eco;
+  for(const pl of players)if(pl.ai&&PD(pl).eco)pl.income*=PD(pl).eco;
   for(const pl of players)if(pl.alive)pl.coins+=pl.income*dt;
   // beams
   const atk=new Map(),rein=new Map();
@@ -782,7 +784,7 @@ function step(dt){
   players.forEach((pl,i)=>{pl.owned=cnt[i];pl.peak=Math.max(pl.peak,cnt[i]);pl.bases=0;});
   for(const n of nodes)if(n.owner>=0&&n.type==='M')players[n.owner].bases++;
   // AI
-  for(const pl of players)if(pl.alive&&pl.ai&&(pl.aiT-=dt)<=0){pl.aiT=G.D.tick*(0.85+0.3*rand());aiTick(pl.id,dt);}
+  for(const pl of players)if(pl.alive&&pl.ai&&(pl.aiT-=dt)<=0){const D0=G.D;G.D=PD(pl);pl.aiT=G.D.tick*(0.85+0.3*rand());aiTick(pl.id,dt);G.D=D0;}
   // eliminations / victory
   for(const pl of players)if(pl.alive&&(pl.owned===0||(G.goal==='bases'&&pl.bases===0))){
     pl.alive=false;pl.elimAt=G.time;
@@ -2068,6 +2070,17 @@ window.__sim=(P=2,diff='medium',maxT=900,size='M',sym='sym',goal='bases',seed)=>
   const r={time:Math.round(G.time),real:Math.round(G.time/TEMPO),winner:G.winner??null,owned:G.players.map(p=>p.owned),bases:G.players.map(p=>p.bases),elim:G.players.map(p=>Math.round(p.elimAt))};
   G=save;return r;
 };
+// test match between two AI levels (names or setting objects): seats alternate with the seed
+window.__duel=(a,b,size='M',sym='sym',seed=1,maxT=1200)=>{
+  const save=G,da=typeof a==='string'?DIFF[a]:a,db=typeof b==='string'?DIFF[b]:b;
+  newGame(2,'medium',true,seed,size,sym,'bases');
+  const sw=seed%2===1,ds=sw?[db,da]:[da,db];
+  G.players.forEach((pl,i)=>{pl.D=ds[i];pl.coins=START_COINS+(ds[i].bonus||0);});
+  while(!G.over&&G.time<maxT)step(1/30);
+  const w=G.winner==null||G.winner<0?null:(G.winner===(sw?1:0)?'a':'b');
+  const r={w,time:Math.round(G.time/TEMPO)};G=save;return r;
+};
+window.__DIFF=DIFF;
 window.__dbg={get G(){return G;},set G(v){G=v;},step,scr:id=>[SX(G.nodes[id]),SY(G.nodes[id])],newGame,genMap,netValue,mulberry32,render,SFX};
 }
 </script>
