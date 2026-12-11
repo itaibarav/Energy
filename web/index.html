@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#05070E">
 <title>Energy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: tense, electric, tactical — a network operations console at night.
@@ -80,10 +80,20 @@ body.inmenu #coach{display:none}
 #tutBtn{height:40px;font-size:15px;width:100%;margin-top:10px}
 body.inmenu #frost,body.inmenu #frostTag{display:none}
 .card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
-h1{font:400 clamp(46px,15vw,64px)/1.05 Monoton,Orbitron,sans-serif;margin:0;text-align:center;letter-spacing:.06em;color:#fff;text-shadow:0 0 6px var(--pc,#00F0FF),0 0 18px var(--pc,#00F0FF),0 0 42px var(--pc,#00F0FF);animation:flick 6s infinite}
-h1 small{display:block;font:600 15px Rajdhani,sans-serif;color:var(--dim);letter-spacing:.06em;margin-top:4px;text-shadow:none}
+h1{margin:0;text-align:center;color:#fff;animation:flick 6s infinite}
+/* logo: heavy wordmark wired to a circuit trace with a pulse of current running under it */
+h1 .wm{display:block;font:900 clamp(38px,12.5vw,54px)/1.05 Orbitron,sans-serif;letter-spacing:.14em;margin-right:-.14em;filter:drop-shadow(0 0 7px var(--pc,#00F0FF)) drop-shadow(0 0 22px color-mix(in srgb,var(--pc,#00F0FF) 60%,transparent))}
+h1 .wm .lt{background:linear-gradient(180deg,#fff 15%,var(--pc,#00F0FF) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .circ{display:block;width:min(100%,340px);height:auto;margin:2px auto 0;overflow:visible}
+h1 .circ .tr{stroke:var(--pc,#00F0FF);stroke-width:2;fill:none;opacity:.55}
+h1 .circ .pu{stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:26 600;filter:drop-shadow(0 0 4px var(--pc,#00F0FF));animation:pulseRun 2.4s linear infinite}
+h1 .circ .dt{fill:var(--pc,#00F0FF);filter:drop-shadow(0 0 4px var(--pc,#00F0FF))}
+@keyframes pulseRun{from{stroke-dashoffset:626}to{stroke-dashoffset:0}}
+h1.ign .circ{animation:circIn .5s .95s ease-out both}
+@keyframes circIn{from{opacity:0;clip-path:inset(0 50% 0 50%)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+h1 small{display:block;font:600 15px Rajdhani,sans-serif;color:var(--dim);letter-spacing:.06em;margin-top:2px;text-shadow:none}
 @keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}}
-@media (prefers-reduced-motion:reduce){h1{animation:none}}
+@media (prefers-reduced-motion:reduce){h1,h1 .circ .pu,h1.ign .circ{animation:none}}
 .seg button.on{border-color:var(--pc,#00F0FF)!important;color:var(--pc,#00F0FF)!important;box-shadow:0 0 14px -6px var(--pc,#00F0FF) inset!important}
 /* colour swatches */
 .sw{display:flex;gap:10px;justify-content:space-between}
@@ -213,7 +223,7 @@ h1.ign .lt{animation:ignite 1s linear both}
 
 <div class="ov" id="menu"><div class="card">
   <div id="preview"><canvas id="pcv"></canvas></div>
-  <h1>Energy<small>TACTICAL NETWORK RTS</small></h1>
+  <h1 aria-label="Energy"><span class="wm">ENERGY</span><svg class="circ" viewBox="0 0 360 30" aria-hidden="true"><path class="tr" d="M14 14H70l10-10M70 14h220l10 10h46M180 14V4"/><path class="pu" d="M14 14H70h220l10 10h46"/><circle class="dt" cx="14" cy="14" r="4"/><circle class="dt" cx="346" cy="24" r="4"/><circle class="dt" cx="80" cy="4" r="2.6"/><circle class="dt" cx="180" cy="4" r="2.6"/></svg><small>TACTICAL NETWORK RTS</small></h1>
   <div><div class="lbl">Your colour</div><div class="cslide" id="segC" role="slider" aria-label="Your colour" tabindex="0"><span class="cthumb"></span></div></div>
   <div><div class="lbl">Players</div><div class="seg" id="segP"><button data-v="2" class="on">2<small>Duel</small></button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5<small>Chaos</small></button></div></div>
   <div><div class="lbl">Map size</div><div class="seg" id="segS"><button data-v="S">Small<small></small></button><button data-v="M" class="on">Medium<small></small></button><button data-v="L">Large<small></small></button><button data-v="XL">Huge<small></small></button></div></div>
@@ -1870,7 +1880,7 @@ function drawMenuNet(pnow){
   ctx.globalAlpha=1;
 }
 // neon title: split into letters that ignite one after another
-{const h=$('menu').querySelector('h1'),tn=h.firstChild;
+{const h=$('menu').querySelector('h1 .wm'),tn=h.firstChild;
  const sp=[...tn.textContent].map((ch,i)=>{const e=document.createElement('span');e.className='lt';e.textContent=ch;e.style.animationDelay=(0.15+i*0.12+(i===3?0.3:0))+'s';return e;});
  tn.replaceWith(...sp);}
 function igniteTitle(){const h=$('menu').querySelector('h1');h.classList.remove('ign');void h.offsetWidth;h.classList.add('ign');}
