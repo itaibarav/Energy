@@ -170,6 +170,9 @@ h1.ign .lt{animation:ignite 1s linear both}
 #replay .rbar{position:absolute;left:10px;right:10px;bottom:8px;height:3px;border-radius:2px;background:#1d2a44}
 #replay .rbar i{display:block;height:100%;width:0;border-radius:2px;background:var(--pc,#00F0FF);box-shadow:0 0 8px var(--pc,#00F0FF)}
 #rlab{position:absolute;left:50%;top:10px;transform:translateX(-50%);font:800 12px Orbitron,sans-serif;letter-spacing:.04em;white-space:nowrap;transition:opacity .3s;text-shadow:0 0 8px currentColor}
+#replay .rctl{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+#replay .rctl button{width:30px;height:30px;border-radius:50%;border:1px solid #2a3a5c;background:#070b16cc;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+#replay .rctl svg{width:13px;height:13px}
 #rtime{position:absolute;right:10px;bottom:15px;font:800 11px Orbitron,sans-serif;color:var(--dim)}
 #newBadges:empty{display:none}
 #newBadges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -241,7 +244,7 @@ h1.ign .lt{animation:ignite 1s linear both}
   <h2>HOW TO PLAY</h2>
   <div class="howb"><ul>
     <li><b>Goal</b> (set in the menu): <b>Bases</b> — destroy every enemy Mother Base; a player with no base is out. <b>Field</b> — wipe every rival off the board.</li>
-    <li>The number on a <b>Mother Base</b> is its <b>power</b>: 1 + the value of the Energy nodes feeding it. Network value: 1⚡=1 · 2⚡=2 · 3⚡=4 · 4⚡=5 · 5⚡=7 · every 2 more ⚡ add a bonus — so concentrate your Energy!</li>
+    <li>The number on a <b>Mother Base</b> is its <b>power</b>: 1 + the value of the Energy nodes feeding it. Network value: 1 Energy = 1 · 2 = 2 · 3 = 4 · 4 = 5 · 5 = 7 · every 2 more Energy add a bonus — so concentrate your Energy!</li>
     <li>A new <b>Energy</b> node feeds the nearest base automatically (dots flow along the pipes into it). <b>Drag an Energy node</b> onto another base — or onto an Energy node of another network — to re-route it there.</li>
     <li><b>Drag from a base</b> onto a node up to 5 steps away to attack it (swipe across several to chain). A <b>friction point</b> appears on the line between the two nodes and moves toward the weaker side, faster when the gap is bigger. Bases on the same target add up. Two bases firing at each other along the same line push against each other. Damage stays on a node for a while, and the next attacker carries on from it. When several players hit the same node they race: each builds its own damage, and the first to break it takes it.</li>
     <li>Drag from a base onto <b>your own</b> node to reinforce it: its power pushes back. A Mother Base that is not firing defends with <b>all its power</b>; while it fires, it has +1 resistance.</li>
@@ -264,7 +267,7 @@ h1.ign .lt{animation:ignite 1s linear both}
 
 <div class="ov hide" id="endOv"><div class="card">
   <h2 id="endTitle">VICTORY</h2>
-  <div id="replay"><canvas id="rcv" aria-label="Replay of the match"></canvas><div class="rbar"><i id="rprog"></i></div><span id="rlab"></span><span id="rtime"></span></div>
+  <div id="replay"><canvas id="rcv" aria-label="Replay of the match"></canvas><div class="rbar"><i id="rprog"></i></div><span id="rlab"></span><span id="rtime"></span><div class="rctl"><button id="rplay" aria-label="Pause replay"></button><button id="rrestart" aria-label="Replay from the start"></button></div></div>
   <div class="stats" id="endStats"></div>
   <div id="newBadges"></div>
   <button class="go" id="againBtn">PLAY AGAIN</button>
@@ -938,6 +941,7 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let W=0,H=0,DPR=1,CX=0,CY=0,BS=100;
 const cam={z:1,x:0,y:0};
+let camAnim=null; // end of match: glide back to the full board unless the player moves the map
 const glowCache={};
 function glow(c){
   if(glowCache[c])return glowCache[c];
@@ -982,6 +986,8 @@ function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   ctx.fillStyle='#05070E';ctx.fillRect(0,0,W,H);
   const pnow=performance.now();
+  if(camAnim){const k=clamp((pnow-camAnim.t0)/camAnim.dur,0,1),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    cam.z=camAnim.z+(1-camAnim.z)*e;cam.x=camAnim.x*(1-e);cam.y=camAnim.y*(1-e);if(k>=1)camAnim=null;}
   if(G&&G.shake){const e=(pnow-G.shake)/280;if(e<1){const a=3*(1-e);ctx.translate((Math.random()-0.5)*2*a,(Math.random()-0.5)*2*a);}else G.shake=0;}
   if(grid)ctx.drawImage(grid,0,0,W,H);
   if(!G){if(document.body.classList.contains('livebg'))drawMenuNet(pnow);else drawDust(pnow);return;}
@@ -1268,7 +1274,7 @@ function drawDrag(r){
     drawPoly(pts);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
     if(f>=0){
       const b=G.nodes[f],k=b.feeders+(o.feed===f?0:1);
-      ring(m,r*1.3,'#FFE066','⚡ FEED → '+(1+netValue(k)));
+      ring(m,r*1.3,'#FFE066','FEED → '+(1+netValue(k)));
       if(f!==m.id)ring(b,r*1.3,'#FFE066');
     }else ring(m,r,'#FF3355','✕ not connected');
     return;
@@ -1352,7 +1358,7 @@ const TUT=[
    setup(){G.tt=frontier(1).map(n=>n.id);},
    hl:()=>G.tt.map(i=>G.nodes[i]).filter(n=>n.owner!==G.human),drag:()=>[myBase(),G.nodes[G.tt[0]]],
    done:()=>G.nodes[G.tt[0]].owner===G.human},
-  {txt:()=>'Tap it and build <b>Energy ⚡</b>. Energy powers up your base: watch its number.',
+  {txt:()=>'Tap it and build <b>Energy</b>. Energy powers up your base: watch its number.',
    setup(){need(15);},btn:'E',
    hl:()=>[G.nodes[G.tt[0]]],tap:true,done:()=>G.nodes[G.tt[0]].type==='E'},
   {txt:()=>'Capture <b>2 more</b> nodes.',
@@ -1367,6 +1373,10 @@ const TUT=[
    hl:()=>MINE().filter(n=>n.type==='D'),tap:true,done:()=>MINE().filter(n=>n.type==='M').length>=2},
   {txt:()=>'<b>Double-tap</b> a base and press <b>Rebalance</b> to share your Energy between both bases.',
    btn:'rebalance',hl:()=>MINE().filter(n=>n.type==='M'),tap:'DOUBLE-TAP',done:()=>!!(G.did&&G.did.rebalance)},
+  {txt:()=>G.did&&G.did.retire?'It sits at power 1 and takes no Energy. <b>Double-tap</b> it again and press <b>Return</b> to bring it back.':'<b>Double-tap</b> a base and press <b>Retire</b>: it keeps power 1 and Rebalance skips it.',
+   btn:()=>G.did&&G.did.retire?'return':'retire',
+   hl:()=>{const m=MINE().filter(n=>n.type==='M');const r=m.find(n=>n.retired);return r?[r]:m;},tap:'DOUBLE-TAP',
+   done:()=>!!(G.did&&G.did.retire&&G.did.return)},
   {txt:()=>G.arrows.some(a=>a.owner===G.human)?'The beam keeps firing until you stop it. <b>Tap that base once</b> to stop it.':'Drag from a base onto your <b>Defense tower</b>: a reinforcing beam.',
    hl:()=>{const a=G.arrows.find(a=>a.owner===G.human);return a?[G.nodes[a.base]]:MINE().filter(n=>n.type==='F');},
    tap:()=>G.arrows.some(a=>a.owner===G.human)&&'TAP',
@@ -1561,10 +1571,10 @@ function placeRadial(n){
 }
 function nodeInfo(n){
   let s=T[n.type].name;
-  if(n.type==='M')s+=' · power '+n.power+' ('+n.feeders+'⚡)'+(n.retired?' · retired':'');
+  if(n.type==='M')s+=' · power '+n.power+' ('+n.feeders+' Energy)'+(n.retired?' · retired':'');
   if(n.type==='E'&&n.feed>=0)s+=' · feeds base '+G.nodes[n.feed].power;
   if(n.type==='E'&&n.idle)s+=' · idle';
-  if(n.resist)s+=' · 🛡'+n.resist;
+  if(n.resist)s+=' · defense '+n.resist;
   if(n.iso)s+=' · CUT OFF';
   return s;
 }
@@ -1572,7 +1582,7 @@ function openMenu(n){sel=n.id;refreshMenu();}
 function refreshMenu(){
   const n=G.nodes[sel];
   if(!n||n.owner!==G.human){closeMenu();return;}
-  const pl=G.players[G.human],c=COLORS[G.human],tb=G.tutorial&&TUT[G.tut]?TUT[G.tut].btn:null;
+  const pl=G.players[G.human],c=COLORS[G.human],tb=G.tutorial&&TUT[G.tut]?(typeof TUT[G.tut].btn==='function'?TUT[G.tut].btn():TUT[G.tut].btn):null;
   let h=`<div class="info" style="left:0;top:-104px">${nodeInfo(n)}</div>`;
   if(n.type==='M'){
     // a Mother Base is permanent: its menu routes Energy instead
@@ -1618,7 +1628,8 @@ function nodeAt(x,y){
 const ZMIN=0.6,ZMAX=3.5;
 function clampCam(){cam.z=clamp(cam.z,ZMIN,ZMAX);const lim=BS*cam.z*0.9+40;cam.x=clamp(cam.x,-lim,lim);cam.y=clamp(cam.y,-lim*(G&&G.asp||ASPECT),lim*(G&&G.asp||ASPECT));}
 cv.addEventListener('pointerdown',e=>{
-  if(!G||G.over||G.bg)return;
+  if(!G||G.bg)return;
+  const over=G.over; // match over: the map can still be moved and zoomed, nothing else
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   focal=[e.clientX,e.clientY];
@@ -1627,9 +1638,9 @@ cv.addEventListener('pointerdown',e=>{
     const [a,b]=[...ptrs.values()];
     pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};return;
   }
-  const n=nodeAt(e.clientX,e.clientY);
+  const n=over?null:nodeAt(e.clientX,e.clientY);
   inspect=null;
-  if($('radial').style.display==='block'){closeMenu();if(!n||n.owner!==G.human)return;}
+  if(!over&&$('radial').style.display==='block'){closeMenu();if(!n||n.owner!==G.human)return;}
   if(n&&n.owner===G.human&&G.players[G.human].alive){
     drag={origin:n.id,path:[],own:-1,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};
     // long press (no movement) → show everything the firing base can reach, with capture times
@@ -1648,7 +1659,7 @@ cv.addEventListener('pointermove',e=>{
   if(pinch&&ptrs.size>=2){
     const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
     const wx=(mx-CX-cam.x)/(BS*cam.z),wy=(my-CY-cam.y)/(BS*cam.z);
-    cam.z=clamp(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,ZMIN,ZMAX);
+    camAnim=null;cam.z=clamp(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,ZMIN,ZMAX);
     cam.x=mx-CX-wx*BS*cam.z;cam.y=my-CY-wy*BS*cam.z;clampCam();return;
   }
   if(drag){
@@ -1661,7 +1672,7 @@ cv.addEventListener('pointermove',e=>{
   }else if(pan){
     const dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;
     if(Math.hypot(dx,dy)>10)pan.moved=true;
-    if(pan.moved){cam.x=pan.cx+dx;cam.y=pan.cy+dy;clampCam();}
+    if(pan.moved){camAnim=null;cam.x=pan.cx+dx;cam.y=pan.cy+dy;clampCam();}
   }
 });
 function endPtr(e){
@@ -1686,8 +1697,8 @@ function endPtr(e){
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.1:1/1.1,e.clientX,e.clientY);},{passive:false});
-function zoomAt(f,sx=CX,sy=CY){const z0=cam.z;cam.z=clamp(z0*f,ZMIN,ZMAX);const k=cam.z/z0;cam.x=sx-CX-(sx-CX-cam.x)*k;cam.y=sy-CY-(sy-CY-cam.y)*k;clampCam();}
-function resetCam(){cam.z=1;cam.x=0;cam.y=0;}
+function zoomAt(f,sx=CX,sy=CY){camAnim=null;const z0=cam.z;cam.z=clamp(z0*f,ZMIN,ZMAX);const k=cam.z/z0;cam.x=sx-CX-(sx-CX-cam.x)*k;cam.y=sy-CY-(sy-CY-cam.y)*k;clampCam();}
+function resetCam(){camAnim=null;cam.z=1;cam.x=0;cam.y=0;}
 $('zin').onclick=()=>zoomAt(1.3);
 $('zout').onclick=()=>zoomAt(1/1.3);
 $('zfit').onclick=resetCam;
@@ -1784,11 +1795,12 @@ function pickColour(i){
  const xOf=e=>{const r=cs.getBoundingClientRect();return clamp(e.clientX-r.left,cCentre(0),cCentre(csegs.length-1));};
  const nearest=x=>{let bi=0,bd=1e9;csegs.forEach((s,i)=>{const d=Math.abs(cCentre(i)-x);if(d<bd){bd=d;bi=i;}});return bi;};
  const move=e=>{const x=xOf(e);placeThumb(x,false);pickColour(nearest(x));};
- cs.addEventListener('pointerdown',e=>{sliding=true;cs.setPointerCapture(e.pointerId);move(e);});
+ let humT=0;const humStop=()=>setTimeout(()=>SFX.humOff(),Math.max(0,200-(performance.now()-humT)));
+ cs.addEventListener('pointerdown',e=>{sliding=true;try{cs.setPointerCapture(e.pointerId);}catch(_){}SFX.unlock();humT=performance.now();SFX.humOn();move(e);});
  cs.addEventListener('pointermove',e=>{if(sliding)move(e);});
- const end=()=>{if(sliding){sliding=false;syncColour();}};
+ const end=()=>{if(sliding){sliding=false;syncColour();humStop();}};
  cs.addEventListener('pointerup',end);cs.addEventListener('pointercancel',end);
- cs.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){pickColour(clamp(cfg.color+d,0,PALETTE.length-1));syncColour();}});}
+ cs.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){pickColour(clamp(cfg.color+d,0,PALETTE.length-1));syncColour();humT=performance.now();SFX.humOn();humStop();}});}
 segInit('segP','P');segInit('segS','size');segInit('segD','diff');segInit('segM','sym');segInit('segG','goal');
 segInit('segSnd','snd');segInit('segVib','vib');segInit('segBg','bg');
 function onCfg(key){
@@ -1876,6 +1888,7 @@ function setupEnd(win){
   const lh=G.lastHit&&G.lastHit.p===G.human?G.nodes[G.lastHit.base]:null;
   const src=(win&&lh)||mine.find(n=>n.type==='M')||mine[0]||{x:0,y:0};
   if(win){G.arrows=[];for(const n of G.nodes){n.front=null;n.fronts=null;}}
+  camAnim=cam.z===1&&!cam.x&&!cam.y?null:{t0:performance.now(),dur:1100,z:cam.z,x:cam.x,y:cam.y};
   let mx=0;for(const n of G.nodes)mx=Math.max(mx,Math.hypot(n.x-src.x,n.y-src.y));
   const order=G.nodes.map(n=>n.id).sort((a,b)=>((a*7919)%97)-((b*7919)%97));
   const rank=new Map(order.map((id,i)=>[id,i/order.length]));
@@ -1890,6 +1903,7 @@ function start(seed,restarted){
 }
 // shared by real games and the training game
 function launch(){
+  camAnim=null;
   const adv=document.querySelector('details.adv');if(adv)adv.open=false;
   setupIntro();
   document.documentElement.style.setProperty('--pc',COLORS[0]);
@@ -1907,7 +1921,7 @@ function setFrozen(on){
   if(G)G.paused=!!on&&!G.over;
   const f=!!(G&&G.paused);
   document.body.classList.toggle('frozen',f);
-  $('pauseBtn').textContent=f?'▶':'❚❚';$('pauseBtn').setAttribute('aria-label',f?'Resume':'Freeze');
+  $('pauseBtn').textContent=f?'►':'❚❚';$('pauseBtn').setAttribute('aria-label',f?'Resume':'Freeze');
 }
 $('pauseBtn').onclick=()=>{if(G)setFrozen(!G.paused);};
 $('hamBtn').onclick=()=>{if(!G||G.over)return;setFrozen(true);closeMenu();$('pauseOv').classList.remove('hide');};
@@ -1957,14 +1971,22 @@ function startReplay(){
   stopReplay();if(!G||!G.rec||G.rec.length<2)return;
   const c=$('rcv'),w=c.clientWidth,h=c.clientHeight;if(!w)return;
   c.width=w*DPR;c.height=h*DPR;
-  RP={g:G,c,x:c.getContext('2d'),w,h,t0:performance.now(),dur:Math.min(12000,Math.max(6000,G.rec.length*40)),raf:0};
+  RP={g:G,c,x:c.getContext('2d'),w,h,t0:performance.now(),dur:Math.min(12000,Math.max(6000,G.rec.length*40)),raf:0,paused:null};syncReplayBtn();
   const tick=now=>{if(!RP)return;RP.raf=requestAnimationFrame(tick);drawReplay(now);};RP.raf=requestAnimationFrame(tick);
 }
 function stopReplay(){if(RP){cancelAnimationFrame(RP.raf);RP=null;}}
-$('replay').addEventListener('click',()=>{if(RP)RP.t0=performance.now();});
+const RP_ICON={pause:'<svg viewBox="0 0 12 12"><rect x="2" y="1.5" width="2.8" height="9" rx=".6" fill="currentColor"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6" fill="currentColor"/></svg>',
+  play:'<svg viewBox="0 0 12 12"><path d="M3 1.5l7.5 4.5L3 10.5z" fill="currentColor"/></svg>',
+  restart:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 4.2A4 4 0 1 1 2 6.8"/><path d="M2.2 1.6v2.8H5"/></svg>'};
+function syncReplayBtn(){const p=RP&&RP.paused!=null;$('rplay').innerHTML=p?RP_ICON.play:RP_ICON.pause;$('rplay').setAttribute('aria-label',p?'Play replay':'Pause replay');}
+$('rrestart').innerHTML=RP_ICON.restart;
+$('rplay').addEventListener('click',e=>{e.stopPropagation();if(!RP)return;const now=performance.now();
+  if(RP.paused!=null){RP.t0=now-RP.paused;RP.paused=null;}else RP.paused=now-RP.t0;SFX.ui();syncReplayBtn();});
+$('rrestart').addEventListener('click',e=>{e.stopPropagation();if(!RP)return;RP.t0=performance.now();if(RP.paused!=null)RP.paused=0;SFX.ui();});
+$('replay').addEventListener('click',()=>{if(RP&&RP.paused==null)RP.t0=performance.now();});
 function drawReplay(now){
   const {g,x,w,h}=RP,rec=g.rec,T1=rec[rec.length-1].t,hold=1600;
-  const el=(now-RP.t0)%(RP.dur+hold),k=Math.min(1,el/RP.dur),gt=k*T1;
+  const el=(RP.paused!=null?RP.paused:now-RP.t0)%(RP.dur+hold),k=Math.min(1,el/RP.dur),gt=k*T1;
   let i=0;while(i<rec.length-1&&rec[i+1].t<=gt)i++;const a=rec[i].a;
   x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,w,h);
   const s=Math.min(w*0.46,(h-26)*0.47/g.asp),cx=w/2,cy=(h-14)/2,P=n=>[cx+n.x*s,cy+n.y*s];
@@ -2069,7 +2091,7 @@ let last=performance.now();
 // The loop schedules its next frame first and survives any error, so a single bad frame
 // can never leave a dead, black board. Errors are shown briefly so they can be reported.
 let lastErr=0;
-function reportErr(e){console.error(e);const t=performance.now();if(t-lastErr>4000){lastErr=t;toast('⚠ '+((e&&e.message)||e));}}
+function reportErr(e){console.error(e);const t=performance.now();if(t-lastErr>4000){lastErr=t;toast('Error: '+((e&&e.message)||e));}}
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(0.1,Math.max(0,(now-last)/1000));last=now;
@@ -2104,7 +2126,7 @@ window.__duel=(a,b,size='M',sym='sym',seed=1,maxT=1200)=>{
   const r={w,time:Math.round(G.time/TEMPO)};G=save;return r;
 };
 window.__DIFF=DIFF;
-window.__dbg={get G(){return G;},set G(v){G=v;},step,scr:id=>[SX(G.nodes[id]),SY(G.nodes[id])],newGame,genMap,netValue,mulberry32,render,SFX};
+window.__dbg={get G(){return G;},set G(v){G=v;},cam,step,scr:id=>[SX(G.nodes[id]),SY(G.nodes[id])],newGame,genMap,netValue,mulberry32,render,SFX};
 }
 </script>
 </body>
