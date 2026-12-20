@@ -90,6 +90,7 @@ body.inmenu #coach{display:none}
 .sheet h3 button{background:none;border:0;color:var(--pc,#00F0FF);font:700 17px Rajdhani,sans-serif;padding:8px;min-height:44px}
 @keyframes shIn{from{opacity:0}}@keyframes shUp{from{transform:translateY(60px)}}
 #pauseOv .row2{margin-top:6px}
+#tutAsk{z-index:40;align-items:center}.askp{margin:-4px 0 4px;text-align:center;color:var(--dim);font-size:16px}
 @media (prefers-reduced-motion:reduce){.sheetov,.sheet{animation:none}}
 body.inmenu #frost,body.inmenu #frostTag{display:none}
 .card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
@@ -258,6 +259,13 @@ h1.ign .lt{animation:ignite 1s linear both}
     <div><div class="lbl">Menu background</div><div class="seg" id="segBg"><button data-v="live" class="on">Particles</button><button data-v="still">Still</button></div></div>
   </div>
   <button class="sec" id="tutBtn">Training</button>
+</div></div>
+
+<div class="ov hide" id="tutAsk"><div class="card">
+  <h2>START TRAINING?</h2>
+  <p class="askp">A short guided match that walks you through every move.</p>
+  <button class="go" id="tutYes">START TRAINING</button>
+  <button class="sec" id="tutNo">Cancel</button>
 </div></div>
 
 <div class="ov hide" id="pauseOv"><div class="card">
@@ -994,7 +1002,8 @@ let grid=null;
 function layout(){
   DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
   const cw=Math.round(W*DPR),ch=Math.round(H*DPR);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
-  const top=$('top').getBoundingClientRect().bottom,bot=H-$('bottom').getBoundingClientRect().top;
+  // in training the coach card sits under the top bar: keep the whole map below it so nothing hides behind the card
+  const top=Math.max($('top').getBoundingClientRect().bottom,G&&G.tutorial?$('top').getBoundingClientRect().bottom+165:0),bot=H-$('bottom').getBoundingClientRect().top;
   const ah=H-top-bot;CX=W/2;CY=top+ah/2;BS=Math.min(W*0.465,ah*0.475/(G&&G.asp||ASPECT));
   if(!grid)grid=document.createElement('canvas'); // reused: one off-screen canvas for the whole session
   if(grid.width!==cv.width||grid.height!==cv.height){grid.width=cv.width;grid.height=cv.height;}
@@ -1442,8 +1451,7 @@ function updateCoach(){
   const s=TUT[G.tut];
   const h=`<div class="k">TRAINING · ${G.tut+1}/${TUT.length}</div>${s.txt()}<div class="row"><button data-c="skip">Skip training</button></div>`;
   if(h!==coachHTML){el.innerHTML=h;coachHTML=h;}
-  const mb=MINE();const my=mb.length?mb.reduce((a,n)=>a+SY(n),0)/mb.length:H;
-  el.classList.toggle("top",my>H*0.5); // keep the card away from your own territory
+  el.classList.add('top'); // the map is laid out below the card (see layout)
   el.classList.add('show');
 }
 function markTutDone(){try{localStorage.setItem('energy2.tut','1');}catch(e){}}
@@ -1500,18 +1508,28 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clear
 function buzz(ms){if(cfg.vib==='off')return;try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 // ---- sound: metallic / electric, all synthesised with Web Audio (no files) ----
 // metal = FM bells with inharmonic ratios; electricity = fast pitch-drop zaps, distorted buzz and filtered-noise crackle
-// background music: one looping track kept low; it dips for a moment under the big sound effects
+// background music: one looping track, only on the menu screens (main menu, settings, results).
+// It fades out when a match starts and fades back in when the match ends or you return to the menu;
+// it dips for a moment under the big sound effects.
 const MUS=(()=>{
-  let el=null,duck=1,cur=0,fade=null,back=null;const BASE=0.32;
+  let el=null,on=true,duck=1,cur=0,tick=null,back=null;const BASE=0.32;
   const ok=()=>cfg.mus!=='off';
-  function ramp(){clearInterval(fade);fade=setInterval(()=>{if(!el)return;const want=BASE*duck;cur+=(want-cur)*0.18;if(Math.abs(want-cur)<0.004){cur=want;clearInterval(fade);}el.volume=Math.max(0,Math.min(1,cur));},40);}
+  function target(){return on&&ok()?BASE*duck:0;}
+  function run(ms){clearInterval(tick);const from=cur,to=target(),t0=performance.now();
+    if(to>0&&el&&el.paused&&!document.hidden){const p=el.play();if(p&&p.catch)p.catch(()=>{});}
+    tick=setInterval(()=>{if(!el)return clearInterval(tick);const k=Math.min(1,(performance.now()-t0)/ms);cur=from+(to-from)*k;el.volume=Math.max(0,Math.min(1,cur));
+      if(k>=1){clearInterval(tick);if(cur<=0.001&&!el.paused)el.pause();}},40);}
+  function make(){if(!el){el=new Audio('music.mp3');el.loop=true;el.preload='auto';el.volume=0;cur=0;}}
   return{
-    play(){if(!ok()||document.hidden)return;
-      if(!el){el=new Audio('music.mp3');el.loop=true;el.preload='auto';el.volume=0;cur=0;}
-      if(!el.paused)return;const p=el.play();if(p&&p.catch)p.catch(()=>{});ramp();},
-    stop(){if(el){el.pause();cur=0;el.volume=0;}},
-    duck(k=0.35,ms=1100){if(!el||el.paused)return;duck=k;ramp();clearTimeout(back);back=setTimeout(()=>{duck=1;ramp();},ms);},
-    get playing(){return !!el&&!el.paused;}
+    unlock(){if(!on||!ok())return;make();if(el.paused)run(900);},
+    fadeIn(ms=1400){on=true;if(!ok())return;make();run(ms);},
+    fadeOut(ms=900){on=false;if(el)run(ms);},
+    hide(){if(el){clearInterval(tick);el.pause();cur=0;el.volume=0;}},
+    show(){if(on&&ok()&&el)run(900);},
+    setting(){if(ok()&&on){make();run(600);}else if(el)run(400);},
+    duck(k=0.35,ms=1100){if(!el||el.paused||!on)return;duck=k;run(250);clearTimeout(back);back=setTimeout(()=>{duck=1;run(900);},ms);},
+    get playing(){return !!el&&!el.paused;},
+    get vol(){return cur;}
   };
 })();
 const SFX=(()=>{
@@ -1597,7 +1615,7 @@ const SFX=(()=>{
     mute(){this.humOff();}
   };
 })();
-addEventListener('pointerdown',()=>{SFX.unlock();MUS.play();},true);
+addEventListener('pointerdown',()=>{SFX.unlock();MUS.unlock();},true);
 let hudT=0;
 function updateHUD(){
   if(!G||G.human<0)return;
@@ -1874,7 +1892,7 @@ segInit('segP','P');segInit('segS','size');segInit('segD','diff');segInit('segM'
 segInit('segSnd','snd');segInit('segSnd2','snd');segInit('segMus','mus');segInit('segMus2','mus');segInit('segVib','vib');segInit('segBg','bg');
 function onCfg(key){
   if(key==='snd'){if(cfg.snd==='off')SFX.mute();else SFX.ui();}
-  else if(key==='mus'){if(cfg.mus==='off')MUS.stop();else MUS.play();}
+  else if(key==='mus')MUS.setting();
   else if(key==='vib'){if(cfg.vib==='on')buzz(20);}
   else if(key==='bg'){if(!G)startBg();}
   else SFX.ui();
@@ -1974,6 +1992,7 @@ function start(seed,restarted){
 }
 // shared by real games and the training game
 function launch(){
+  MUS.fadeOut();
   camAnim=null;
   $('setOv').classList.add('hide');
   setupIntro();
@@ -2007,10 +2026,12 @@ $('regenBtn').onclick=()=>G&&G.tutorial?startTutorial():start();
    setTimeout(()=>{let first=true;try{first=localStorage.getItem('energy2.tut')!=='1';}catch(e){}
      if(first)startTutorial();else start();setTimeout(()=>{sb.classList.remove('charge');busy=false;},500);},380);};}
 $('againBtn').onclick=()=>stopReplay()||G&&G.tutorial&&G.winner!==G.human?startTutorial():start();
-const toMenu=()=>{SFX.humOff();stopReplay();startBg();closeMenu();igniteTitle();setFrozen(false);['pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');document.body.classList.add('inmenu');drawPreview();syncColour();updateCoach();};
-$("tutBtn").onclick=()=>startTutorial();
+const toMenu=()=>{MUS.fadeIn();SFX.humOff();stopReplay();startBg();closeMenu();igniteTitle();setFrozen(false);['pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');document.body.classList.add('inmenu');drawPreview();syncColour();updateCoach();};
+$("tutBtn").onclick=()=>{SFX.ui();$('tutAsk').classList.remove('hide');};
+$('tutYes').onclick=()=>{$('tutAsk').classList.add('hide');$('setOv').classList.add('hide');startTutorial();};
+$('tutNo').onclick=()=>{SFX.ui();$('tutAsk').classList.add('hide');};
 $('quitBtn').onclick=toMenu;$('menuBtn').onclick=toMenu;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){$('setOv').classList.add('hide');SFX.pause();MUS.stop();if(G&&!G.over&&!G.bg)setFrozen(true);}else{SFX.resume();MUS.play();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){$('setOv').classList.add('hide');SFX.pause();MUS.hide();if(G&&!G.over&&!G.bg)setFrozen(true);}else{SFX.resume();MUS.show();}});
 function onGameOver(){
   if(G.human<0)return;
   if(G.tutorial)markTutDone();
@@ -2028,7 +2049,7 @@ function onGameOver(){
     ['Nodes captured',pl.captures,v=>String(Math.round(v))],['Goal',G.goal==='bases'?'Destroy bases':'Rule the field'],['Opponents',`${G.P-1} × ${G.D.label}`]];
   $('endStats').innerHTML=rows.map((r,i)=>`<span style="animation-delay:${0.35+i*0.16}s">${r[0]}</span><b style="animation-delay:${0.35+i*0.16}s"${r[2]?` data-i="${i}"`:''}>${r[2]?r[2](0):r[1]}</b>`).join('');
   setTimeout(()=>{
-    $('endOv').classList.remove('hide');
+    $('endOv').classList.remove('hide');MUS.fadeIn();
     startReplay();
     const t0=performance.now();
     rows.forEach((r,i)=>{if(!r[2])return;const el=$('endStats').querySelector(`[data-i="${i}"]`),d0=350+i*160;
