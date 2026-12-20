@@ -77,7 +77,20 @@ body.inmenu #coach{display:none}
 #coach button{height:32px;border-radius:9px;border:1px solid #1d2a44;background:#0a1222;color:var(--ink);font:700 14px Rajdhani,sans-serif;padding:0 12px}
 #coach button.ok{background:var(--pc,#00F0FF);color:#05070E;border:0}
 @keyframes coachIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#tutBtn{height:40px;font-size:15px;width:100%;margin-top:10px}
+#tutBtn{height:44px;font-size:16px;width:100%}
+/* menu: three equal buttons under START; settings live in a sheet that rises from the bottom */
+.dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.dock .sec{height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;padding:0 4px}
+.dock svg{width:22px;height:22px;stroke:var(--pc,#00F0FF);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sheetov{position:fixed;inset:0;z-index:30;background:#05070Ecc;display:flex;align-items:flex-end;justify-content:center;animation:shIn .25s ease}
+.sheetov.hide{display:none}
+.sheet{width:100%;max-width:460px;background:#0b1428;border:1px solid #1d2a44;border-bottom:0;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:shUp .32s cubic-bezier(.3,1.3,.5,1);max-height:92vh;overflow:auto}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#2a3858;margin:0 auto}
+.sheet h3{margin:0;font:800 16px Orbitron,sans-serif;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.sheet h3 button{background:none;border:0;color:var(--pc,#00F0FF);font:700 17px Rajdhani,sans-serif;padding:8px;min-height:44px}
+@keyframes shIn{from{opacity:0}}@keyframes shUp{from{transform:translateY(60px)}}
+#pauseOv .row2{margin-top:6px}
+@media (prefers-reduced-motion:reduce){.sheetov,.sheet{animation:none}}
 body.inmenu #frost,body.inmenu #frostTag{display:none}
 .card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;text-align:center;color:#fff;animation:flick 6s infinite}
@@ -229,17 +242,22 @@ h1.ign .lt{animation:ignite 1s linear both}
   <div><div class="lbl">Map size</div><div class="seg" id="segS"><button data-v="S">Small<small></small></button><button data-v="M" class="on">Medium<small></small></button><button data-v="L">Large<small></small></button><button data-v="XL">Huge<small></small></button></div></div>
   <div><div class="lbl">AI difficulty</div><div class="tog" id="segD"><span class="thumb"></span><button data-v="easy">Recruit</button><button data-v="medium" class="on">Tactician</button><button data-v="hard">Grandmaster</button><button data-v="insane">Overlord</button></div></div>
   <button class="go" id="startBtn"><span>START</span></button>
-  <details class="adv"><summary>Advanced settings</summary><div class="advb">
-    <div><div class="lbl">Map layout</div><div class="seg" id="segM"><button data-v="sym" class="on">Symmetric</button><button data-v="rand">Random</button><button data-v="mess">Mess</button></div></div>
-    <div style="margin-top:12px"><div class="lbl">Goal</div><div class="seg" id="segG"><button data-v="bases" class="on">Bases</button><button data-v="field">Field</button></div></div>
-    <div class="row2" style="margin-top:12px">
-      <div><div class="lbl">Sound</div><div class="seg" id="segSnd"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
-      <div><div class="lbl">Vibration</div><div class="seg" id="segVib"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
-    </div>
-    <div style="margin-top:12px"><div class="lbl">Menu background</div><div class="seg" id="segBg"><button data-v="live" class="on">Particles</button><button data-v="still">Still</button></div></div>
-    <button class="sec" id="tutBtn">Tutorial</button>
-  </div></details>
-  <div class="minirow"><button class="sec mini" id="statsBtn">Stats &amp; badges</button><button class="sec mini" id="howBtn">How to play</button></div>
+  <div class="dock"><button class="sec" id="setBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg>Settings</button><button class="sec" id="statsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z"/><path d="M12.8 7l-3.6 5.6h2.6l-.8 4.4 3.8-5.8h-2.6z"/></svg>Badges</button><button class="sec" id="howBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.6 2.5c-.6.3-1 .9-1 1.6v.6M12 17.2v.3"/></svg>How to play</button></div>
+</div></div>
+
+<div class="sheetov hide" id="setOv"><div class="sheet" role="dialog" aria-label="Settings">
+  <div class="grab"></div><h3>Settings<button id="setClose">Done</button></h3>
+  <div><div class="lbl">Map layout</div><div class="seg" id="segM"><button data-v="sym" class="on">Symmetric</button><button data-v="rand">Random</button><button data-v="mess">Mess</button></div></div>
+  <div><div class="lbl">Goal</div><div class="seg" id="segG"><button data-v="bases" class="on">Bases</button><button data-v="field">Field</button></div></div>
+  <div class="row2">
+    <div><div class="lbl">Music</div><div class="seg" id="segMus"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
+    <div><div class="lbl">Sound effects</div><div class="seg" id="segSnd"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
+  </div>
+  <div class="row2">
+    <div><div class="lbl">Vibration</div><div class="seg" id="segVib"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
+    <div><div class="lbl">Menu background</div><div class="seg" id="segBg"><button data-v="live" class="on">Particles</button><button data-v="still">Still</button></div></div>
+  </div>
+  <button class="sec" id="tutBtn">Training</button>
 </div></div>
 
 <div class="ov hide" id="pauseOv"><div class="card">
@@ -248,12 +266,16 @@ h1.ign .lt{animation:ignite 1s linear both}
   <button class="sec" id="restartBtn">Restart — same map</button>
   <button class="sec" id="regenBtn">New map</button>
   <button class="sec" id="quitBtn">Main menu</button>
+  <div class="row2">
+    <div><div class="lbl">Music</div><div class="seg" id="segMus2"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
+    <div><div class="lbl">Sound effects</div><div class="seg" id="segSnd2"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div></div>
+  </div>
 </div></div>
 
 <div class="ov hide" id="howOv"><div class="card">
   <h2>HOW TO PLAY</h2>
   <div class="howb"><ul>
-    <li><b>Goal</b> (set in the menu): <b>Bases</b> — destroy every enemy Mother Base; a player with no base is out. <b>Field</b> — wipe every rival off the board.</li>
+    <li><b>Goal</b> (in Settings): <b>Bases</b> — destroy every enemy Mother Base; a player with no base is out. <b>Field</b> — wipe every rival off the board.</li>
     <li>The number on a <b>Mother Base</b> is its <b>power</b>: 1 + the value of the Energy nodes feeding it. Network value: 1 Energy = 1 · 2 = 2 · 3 = 4 · 4 = 5 · 5 = 7 · every 2 more Energy add a bonus — so concentrate your Energy!</li>
     <li>A new <b>Energy</b> node feeds the nearest base automatically (dots flow along the pipes into it). <b>Drag an Energy node</b> onto another base — or onto an Energy node of another network — to re-route it there.</li>
     <li><b>Drag from a base</b> onto a node up to 5 steps away to attack it (swipe across several to chain). A <b>friction point</b> appears on the line between the two nodes and moves toward the weaker side, faster when the gap is bigger. Bases on the same target add up. Two bases firing at each other along the same line push against each other. Damage stays on a node for a while, and the next attacker carries on from it. When several players hit the same node their power adds up, and each fills its own part of the ring. When it breaks, the strongest takes it; on equal power, whoever attacked first.</li>
@@ -515,7 +537,7 @@ function newGame(P,diff,allAI,seed,size='M',sym='sym',goal='bases'){
   }
   G={P,diff,seed,size,sym,goal,sp:m.sp,asp:m.asp||ASPECT,D:DIFF[diff],nodes,adj:m.adj,players,arrows:[],time:0,speed:1,paused:false,over:false,
      human:allAI?-1:0,threats:[],fx:[],net:null,tut:-1,tutorial:false,
-     rec:[],ev:[],recT:0,trk:{built:{F:0,E:0,M:0},minOwned:99,maxPow:0,maxMB:1}};
+     rec:[],ev:[],recT:0,trk:{built:{F:0,E:0,M:0},minOwned:99,maxPow:0,maxMB:1,maxF:0,lost:0,cut:false}};
   computeNet();
 }
 
@@ -717,7 +739,10 @@ function capture(t,p){
   }
   if(p>=0)G.players[p].captures++;else if(wasM&&by>=0)G.players[by].captures++;
   if(G.human>=0&&(p===G.human||prev===G.human))buzz(prev===G.human?35:12);
+  const watch=G.trk&&!G.over&&by===G.human&&G.human>=0?G.nodes.filter(n=>n.owner>=0&&n.owner!==G.human&&!n.iso):null;
+  if(G.trk&&prev===G.human&&prev>=0)G.trk.lost++;
   computeNet();
+  if(watch&&watch.filter(n=>n.owner>=0&&n.owner!==G.human&&n.iso).length>=5)G.trk.cut=true;
 }
 function threat(t,q){
   const h=G.threats.find(h=>h.node===t.id);
@@ -1475,6 +1500,20 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clear
 function buzz(ms){if(cfg.vib==='off')return;try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 // ---- sound: metallic / electric, all synthesised with Web Audio (no files) ----
 // metal = FM bells with inharmonic ratios; electricity = fast pitch-drop zaps, distorted buzz and filtered-noise crackle
+// background music: one looping track kept low; it dips for a moment under the big sound effects
+const MUS=(()=>{
+  let el=null,duck=1,cur=0,fade=null,back=null;const BASE=0.32;
+  const ok=()=>cfg.mus!=='off';
+  function ramp(){clearInterval(fade);fade=setInterval(()=>{if(!el)return;const want=BASE*duck;cur+=(want-cur)*0.18;if(Math.abs(want-cur)<0.004){cur=want;clearInterval(fade);}el.volume=Math.max(0,Math.min(1,cur));},40);}
+  return{
+    play(){if(!ok()||document.hidden)return;
+      if(!el){el=new Audio('music.mp3');el.loop=true;el.preload='auto';el.volume=0;cur=0;}
+      if(!el.paused)return;const p=el.play();if(p&&p.catch)p.catch(()=>{});ramp();},
+    stop(){if(el){el.pause();cur=0;el.volume=0;}},
+    duck(k=0.35,ms=1100){if(!el||el.paused)return;duck=k;ramp();clearTimeout(back);back=setTimeout(()=>{duck=1;ramp();},ms);},
+    get playing(){return !!el&&!el.paused;}
+  };
+})();
 const SFX=(()=>{
   let ac=null,master=null,hum=null,noiseBuf=null,curve=null;
   const ok=()=>cfg.snd!=='off';
@@ -1521,17 +1560,17 @@ const SFX=(()=>{
   return{
     unlock(){if(ok())A();},
     ui(){if(!ok())return;metal(2600,0,0.06,{ratio:2.76,idx:1.5,vol:0.05});crackle(0,0.02,{f:6000,vol:0.03});},
-    capture(){if(!ok())return;zap(2600,110,0,0.16,{type:'square',vol:0.06});crackle(0,0.32,{f:4500,vol:0.09,chop:true});zap(900,200,0.06,0.2,{vol:0.05,lp:3000});},
-    lost(){if(!ok())return;metal(196,0,0.6,{ratio:1.414,idx:5,vol:0.14});zap(700,45,0.02,0.4,{vol:0.07,lp:1800});crackle(0,0.3,{f:1500,f2:400,vol:0.07,chop:true});},
+    capture(){if(!ok())return;MUS.duck();zap(2600,110,0,0.16,{type:'square',vol:0.06});crackle(0,0.32,{f:4500,vol:0.09,chop:true});zap(900,200,0.06,0.2,{vol:0.05,lp:3000});},
+    lost(){if(!ok())return;MUS.duck();metal(196,0,0.6,{ratio:1.414,idx:5,vol:0.14});zap(700,45,0.02,0.4,{vol:0.07,lp:1800});crackle(0,0.3,{f:1500,f2:400,vol:0.07,chop:true});},
     coin(){if(!ok())return;[3150,3720,4400].forEach((f,i)=>metal(f,i*0.055,0.12,{ratio:2.76,idx:1.2,vol:0.045}));},
-    charge(){if(!ok())return;
+    charge(){if(!ok())return;MUS.duck();
       zap(60,2200,0,0.38,{vol:0.06,att:0.32,lp:4000});crackle(0,0.36,{f:600,f2:8000,vol:0.05,att:0.3,q:3});
       crackle(0.37,0.4,{f:2500,vol:0.14,chop:true});zap(3000,40,0.37,0.3,{type:'square',vol:0.08});},
-    engage(){if(!ok())return;zap(160,38,0,0.7,{vol:0.09,lp:1200});crackle(0,0.45,{f:2500,f2:600,vol:0.1,chop:true});
+    engage(){if(!ok())return;MUS.duck();zap(160,38,0,0.7,{vol:0.09,lp:1200});crackle(0,0.45,{f:2500,f2:600,vol:0.1,chop:true});
       metal(220,0,1.2,{ratio:1.414,idx:4,vol:0.11});metal(330,0.02,1,{ratio:3.53,idx:2,vol:0.06});},
-    win(){if(!ok())return;zap(80,2400,0,0.5,{vol:0.05,att:0.4});
+    win(){if(!ok())return;MUS.duck(0.25,2600);zap(80,2400,0,0.5,{vol:0.05,att:0.4});
       [0.5,0.62,0.74].forEach((t,i)=>{zap(1200+i*500,200,t,0.1,{type:'square',vol:0.06});crackle(t,0.08,{f:6000,vol:0.06});});crackle(0.75,0.6,{f:4000,vol:0.07,chop:true});},
-    lose(){if(!ok())return;zap(240,24,0,1.8,{vol:0.1,lp:900,att:0.02});crackle(0,1.5,{f:1400,f2:150,vol:0.1,chop:true});zap(60,20,1.2,0.6,{vol:0.06,lp:300});},
+    lose(){if(!ok())return;MUS.duck(0.25,2600);zap(240,24,0,1.8,{vol:0.1,lp:900,att:0.02});crackle(0,1.5,{f:1400,f2:150,vol:0.1,chop:true});zap(60,20,1.2,0.6,{vol:0.06,lp:300});},
     // electric buzz while a line is being dragged: detuned distorted saws, band-passed, with a crackle layer; rises as the chain grows
     humOn(){
       if(!ok()||hum)return;const a=A();if(!a)return;const t=a.currentTime;
@@ -1558,12 +1597,12 @@ const SFX=(()=>{
     mute(){this.humOff();}
   };
 })();
-addEventListener('pointerdown',()=>SFX.unlock(),true);
+addEventListener('pointerdown',()=>{SFX.unlock();MUS.play();},true);
 let hudT=0;
 function updateHUD(){
   if(!G||G.human<0)return;
   const pl=G.players[G.human];
-  if(G.trk&&!G.over){if(G.time>15)G.trk.minOwned=Math.min(G.trk.minOwned,pl.owned);let mb=0;for(const n of G.nodes)if(n.owner===G.human&&n.type==='M'){mb++;G.trk.maxPow=Math.max(G.trk.maxPow,n.power);}G.trk.maxMB=Math.max(G.trk.maxMB,mb);}
+  if(G.trk&&!G.over){if(G.time>15)G.trk.minOwned=Math.min(G.trk.minOwned,pl.owned);let mb=0,fs=0;for(const n of G.nodes)if(n.owner===G.human){if(n.type==='M'){mb++;G.trk.maxPow=Math.max(G.trk.maxPow,n.power);}else if(n.type==='F')fs++;}G.trk.maxMB=Math.max(G.trk.maxMB,mb);G.trk.maxF=Math.max(G.trk.maxF,fs);}
   $('coins').textContent=Math.floor(pl.coins);
   const inc=$('inc');inc.textContent='+'+(pl.income*TEMPO).toFixed(2)+'/s';inc.className='pos';
   // territory bar: Bases goal → share between players only (100% = all owned nodes); Field goal → grey for neutral
@@ -1785,7 +1824,7 @@ function commitDrag(d){
 }
 
 // ============================ FLOW / SCREENS ============================
-let cfg={P:2,diff:'medium',size:'M',color:0,sym:'sym',goal:'bases',snd:'on',vib:'on',bg:'live'};
+let cfg={P:2,diff:'medium',size:'M',color:0,sym:'sym',goal:'bases',snd:'on',mus:'on',vib:'on',bg:'live'};
 try{const s=JSON.parse(localStorage.getItem('energy2.cfg')||'null');if(s)cfg=Object.assign(cfg,s);}catch(e){}
 if(!(cfg.P>=2&&cfg.P<=5))cfg.P=2;if(!DIFF[cfg.diff])cfg.diff='medium';if(!SIZES[cfg.size])cfg.size='M';
 if(!(cfg.color>=0&&cfg.color<PALETTE.length))cfg.color=0;
@@ -1799,11 +1838,14 @@ function applyCfg(){
   const tg=$('segD'),bs=[...tg.querySelectorAll('button')],i=bs.findIndex(b=>b.classList.contains('on'));
   tg.querySelector('.thumb').style.transform=`translateX(${Math.max(0,i)*100}%)`;
 }
+// one setting may have several switches (Music and Sound effects sit in Settings and in the pause menu)
+const SEGS={};
+function syncSeg(key){for(const id of SEGS[key]||[])$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(cfg[key])===b.dataset.v));}
 function segInit(id,key){
-  const seg=$(id);
+  const seg=$(id);(SEGS[key]=SEGS[key]||[]).push(id);
   seg.querySelectorAll('button').forEach(b=>{
     b.classList.toggle('on',String(cfg[key])===b.dataset.v);
-    b.onclick=()=>{cfg[key]=NUMERIC[key]?+b.dataset.v:b.dataset.v;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    b.onclick=()=>{cfg[key]=NUMERIC[key]?+b.dataset.v:b.dataset.v;syncSeg(key);
       saveCfg();applyCfg();drawPreview();onCfg(key);};
   });
 }
@@ -1829,9 +1871,10 @@ function pickColour(i){
  cs.addEventListener('pointerup',end);cs.addEventListener('pointercancel',end);
  cs.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){pickColour(clamp(cfg.color+d,0,PALETTE.length-1));syncColour();humT=performance.now();SFX.humOn();humStop();}});}
 segInit('segP','P');segInit('segS','size');segInit('segD','diff');segInit('segM','sym');segInit('segG','goal');
-segInit('segSnd','snd');segInit('segVib','vib');segInit('segBg','bg');
+segInit('segSnd','snd');segInit('segSnd2','snd');segInit('segMus','mus');segInit('segMus2','mus');segInit('segVib','vib');segInit('segBg','bg');
 function onCfg(key){
   if(key==='snd'){if(cfg.snd==='off')SFX.mute();else SFX.ui();}
+  else if(key==='mus'){if(cfg.mus==='off')MUS.stop();else MUS.play();}
   else if(key==='vib'){if(cfg.vib==='on')buzz(20);}
   else if(key==='bg'){if(!G)startBg();}
   else SFX.ui();
@@ -1932,7 +1975,7 @@ function start(seed,restarted){
 // shared by real games and the training game
 function launch(){
   camAnim=null;
-  const adv=document.querySelector('details.adv');if(adv)adv.open=false;
+  $('setOv').classList.add('hide');
   setupIntro();
   document.documentElement.style.setProperty('--pc',COLORS[0]);
   const mn=$('menu');
@@ -1956,7 +1999,7 @@ $('hamBtn').onclick=()=>{if(!G||G.over)return;setFrozen(true);closeMenu();$('pau
 $('resumeBtn').onclick=()=>{$('pauseOv').classList.add('hide');setFrozen(false);};
 // restarting a match in progress counts as a loss in the stats
 $('restartBtn').onclick=()=>{if(G&&G.tutorial)return startTutorial();
-  if(G&&!G.over&&!G.bg&&G.human>=0){const st=loadStats(),lv=st.lv[G.diff];if(lv){lv.p++;saveStats(st);}}
+  if(G&&!G.over&&!G.bg&&G.human>=0){const st=loadStats(),lv=st.lv[G.diff];if(lv){lv.p++;st.streak=0;saveStats(st);}}
   start(G?G.seed:undefined,true);};
 $('regenBtn').onclick=()=>G&&G.tutorial?startTutorial():start();
 {let busy=false;const sb=$('startBtn');
@@ -1967,7 +2010,7 @@ $('againBtn').onclick=()=>stopReplay()||G&&G.tutorial&&G.winner!==G.human?startT
 const toMenu=()=>{SFX.humOff();stopReplay();startBg();closeMenu();igniteTitle();setFrozen(false);['pauseOv','endOv'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');document.body.classList.add('inmenu');drawPreview();syncColour();updateCoach();};
 $("tutBtn").onclick=()=>startTutorial();
 $('quitBtn').onclick=toMenu;$('menuBtn').onclick=toMenu;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){const adv=document.querySelector('details.adv');if(adv)adv.open=false;SFX.pause();if(G&&!G.over&&!G.bg)setFrozen(true);}else SFX.resume();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){$('setOv').classList.add('hide');SFX.pause();MUS.stop();if(G&&!G.over&&!G.bg)setFrozen(true);}else{SFX.resume();MUS.play();}});
 function onGameOver(){
   if(G.human<0)return;
   if(G.tutorial)markTutDone();
@@ -1977,7 +2020,7 @@ function onGameOver(){
   const t=$('endTitle');t.textContent=G.tutorial?(win?'TRAINING COMPLETE':'TRY AGAIN'):win?'VICTORY':'DEFEAT';t.style.color=win?'#39FF14':'#FF0055';
   $('againBtn').textContent=G.tutorial&&win?'PLAY FOR REAL':'PLAY AGAIN';
   recSnap();
-  const fresh=G.tutorial?[]:recordResult(win);
+  const fresh=G.tutorial?(win?giveBadge('grad'):[]):recordResult(win);
   $('newBadges').innerHTML=fresh.map((b,i)=>`<div class="bd" style="animation-delay:${1.3+i*0.25}s">${badgeIcon(b,true)}<div><span class="k">NEW BADGE</span><b>${b.name}</b><small>${b.desc}</small></div></div>`).join('');
   const real=G.time/TEMPO;
   const secs=Math.floor(real),fmtT=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
@@ -2041,21 +2084,30 @@ function drawReplay(now){
 
 // ---- stats & badges (kept on this device) ----
 const BADGES=[
+  {id:'grad',name:'Graduate',desc:'Finish the training'},
   {id:'first',name:'First light',desc:'Win a game'},
   {id:'w10',name:'Veteran',desc:'Win 10 games'},
   {id:'w25',name:'Commander',desc:'Win 25 games'},
   {id:'w50',name:'Warlord',desc:'Win 50 games'},
   {id:'w100',name:'Legend',desc:'Win 100 games'},
+  {id:'streak',name:'On a roll',desc:'Win 5 games in a row'},
   {id:'easy',name:'Boot camp',desc:'Beat Recruit'},
   {id:'medium',name:'Outmanoeuvred',desc:'Beat Tactician'},
   {id:'hard',name:'Checkmate',desc:'Beat Grandmaster'},
   {id:'insane',name:'Overthrown',desc:'Beat Overlord'},
+  {id:'slayer',name:'Giant slayer',desc:'Beat Overlord with 4 or 5 players'},
+  {id:'storm',name:'Perfect storm',desc:'Beat Overlord in under 1 minute'},
   {id:'blitz',name:'Blitz',desc:'Win in under 2 minutes'},
+  {id:'untouch',name:'Untouchable',desc:'Win without losing a node'},
+  {id:'cut',name:'Cut the wire',desc:'Cut off 5 rival nodes in one capture'},
   {id:'walls',name:'No walls',desc:'Win without a Defense tower'},
+  {id:'fortress',name:'Fortress',desc:'Hold 6 Defense towers at once'},
   {id:'spear',name:'Lone spear',desc:'Win with only one Mother Base'},
+  {id:'empire',name:'Empire',desc:'Hold 5 Mother Bases at once'},
   {id:'crowd',name:'Last one standing',desc:'Win a 4 or 5 player game'},
   {id:'big',name:'Go big',desc:'Win on a Huge map'},
   {id:'mess',name:'Chaos tamer',desc:'Win on a Mess map'},
+  {id:'explorer',name:'Explorer',desc:'Win on all four map sizes'},
   {id:'field',name:'Total control',desc:'Win in Field mode'},
   {id:'comeback',name:'Comeback',desc:'Win after dropping to 3 nodes'},
   {id:'never',name:'Never give up',desc:'Win after restarting the same map'},
@@ -2064,15 +2116,21 @@ const LEVELS=['easy','medium','hard','insane'];
 function loadStats(){let st=null;try{st=JSON.parse(localStorage.getItem('energy2.stats')||'null');}catch(e){}
   st=st&&typeof st==='object'?st:{};st.lv=st.lv||{};st.badges=st.badges||{};for(const l of LEVELS)st.lv[l]=Object.assign({p:0,w:0,best:0},st.lv[l]);return st;}
 function saveStats(st){try{localStorage.setItem('energy2.stats',JSON.stringify(st));}catch(e){}}
+// a badge earned outside a scored game (the training)
+function giveBadge(id){const st=loadStats();if(st.badges[id])return [];st.badges[id]=Date.now();saveStats(st);return [BADGES.find(b=>b.id===id)];}
 function recordResult(win){
   const st=loadStats(),lv=st.lv[G.diff];if(!lv)return [];
   const secs=Math.round(G.time/TEMPO),t=G.trk;
   lv.p++;if(win){lv.w++;if(!lv.best||secs<lv.best)lv.best=secs;}
+  st.streak=win?(st.streak||0)+1:0;st.sizes=st.sizes||{};if(win)st.sizes[G.size]=1;
   const got=[],give=id=>{if(!st.badges[id]){st.badges[id]=Date.now();got.push(BADGES.find(b=>b.id===id));}};
   if(win){give('first');give(G.diff);
     if(secs<120)give('blitz');if(!t.built.F)give('walls');if(t.maxMB<=1)give('spear');
     if(G.P>=4)give('crowd');if(G.sym==='mess')give('mess');if(G.goal==='field')give('field');if(G.size==='XL')give('big');if(G.restarted)give('never');
-    const wins=LEVELS.reduce((a,l)=>a+st.lv[l].w,0);for(const k of [10,25,50,100])if(wins>=k)give('w'+k);if(t.minOwned<=3)give('comeback');}
+    const wins=LEVELS.reduce((a,l)=>a+st.lv[l].w,0);for(const k of [10,25,50,100])if(wins>=k)give('w'+k);if(t.minOwned<=3)give('comeback');
+    if(!t.lost)give('untouch');if(G.diff==='insane'&&G.P>=4)give('slayer');if(G.diff==='insane'&&secs<60)give('storm');
+    if(st.streak>=5)give('streak');if(['S','M','L','XL'].every(z=>st.sizes[z]))give('explorer');}
+  if(t.cut)give('cut');if(t.maxF>=6)give('fortress');if(t.maxMB>=5)give('empire');
   if(t.maxPow>=10)give('power');
   saveStats(st);
   if(got.length){buzz([20,40,20]);}
@@ -2081,7 +2139,17 @@ function recordResult(win){
 const bStar=(cx,cy,R,r,n)=>{let d='';for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,k=i%2?r:R;d+=(i?'L':'M')+(cx+Math.cos(a)*k).toFixed(2)+' '+(cy+Math.sin(a)*k).toFixed(2);}return d+'z';};
 const bS=(c,w=2)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const bNum=(t,sz=11)=>c=>`<text x="16" y="${16+sz*0.39}" text-anchor="middle" font-family="Orbitron,sans-serif" font-weight="800" font-size="${sz}" fill="${c}">${t}</text>`;
+const bHouse=(x,y,k)=>`M${x} ${y-2.6*k}l${2.8*k} ${2.3*k}v${2.6*k}h${-5.6*k}v${-2.6*k}z`;
 const BICON={
+  grad:c=>`<path d="M16 12c-2-1.6-4.5-2-7-1.7v10.5c2.5-.3 5 .1 7 1.7 2-1.6 4.5-2 7-1.7V10.3c-2.5-.3-5 .1-7 1.7zM16 12v10.5" ${bS(c,1.9)}/>`,
+  streak:bNum('×5',11),
+  slayer:c=>`<path d="M10 9l10 11M22 9L12 20M17.8 21.8l4-3.8M14.2 21.8l-4-3.8M20.5 20.5l2.2 2.5M11.5 20.5l-2.2 2.5" ${bS(c,2)}/>`,
+  storm:c=>`<path d="M11.5 17.5a3.6 3.6 0 0 1 .3-7.2 4.8 4.8 0 0 1 9-.2 3.7 3.7 0 0 1 .2 7.4" ${bS(c,1.9)}/><path d="M17.3 13.5l-4 6h2.7l-1 5 4.5-6.8h-2.8z" fill="${c}"/>`,
+  untouch:c=>`<path d="M11.5 9.5h9l3.5 4.5-8 9.5L8 14zM8 14h16M13 14l3 9.5 3-9.5" ${bS(c,1.7)}/>`,
+  cut:c=>`<circle cx="11.5" cy="20.8" r="2.5" ${bS(c,1.9)}/><circle cx="20.5" cy="20.8" r="2.5" ${bS(c,1.9)}/><path d="M13 18.7L20 8.5M19 18.7L12 8.5" ${bS(c,1.9)}/>`,
+  fortress:c=>[0,1,2,3,4,5].map(k=>{const a=-Math.PI/2+k*Math.PI/3,x=16+Math.cos(a)*7,y=16+Math.sin(a)*7;return `<rect x="${(x-1.8).toFixed(2)}" y="${(y-1.8).toFixed(2)}" width="3.6" height="3.6" rx=".6" fill="${c}"/>`;}).join('')+`<circle cx="16" cy="16" r="2.3" ${bS(c,1.6)}/>`,
+  empire:c=>`<path d="${[[16,10.5],[9.8,15.5],[22.2,15.5],[12.5,21.5],[19.5,21.5]].map(([x,y])=>bHouse(x,y,.92)).join('')}" fill="${c}"/>`,
+  explorer:c=>`<circle cx="16" cy="16" r="7.5" ${bS(c,1.8)}/><path d="M19.8 12.2l-2.3 5.3-5.3 2.3 2.3-5.3z" fill="${c}"/>`,
   first:c=>`<path d="M17.5 8L11 17.5h4.5L14 24l7-9.5h-4.5z" fill="${c}"/>`,
   w10:bNum('10'),w25:bNum('25'),w50:bNum('50'),w100:bNum('100',8.5),
   easy:c=>`<path d="M10 18.5l6-5 6 5" ${bS(c,2.8)}/>`,
@@ -2113,6 +2181,9 @@ function showStats(){
   $('statsOv').classList.remove('hide');
 }
 $('statsBtn').onclick=()=>{SFX.ui();showStats();};
+$('setBtn').onclick=()=>{SFX.ui();$('setOv').classList.remove('hide');};
+$('setClose').onclick=()=>{SFX.ui();$('setOv').classList.add('hide');};
+$('setOv').addEventListener('click',e=>{if(e.target.id==='setOv')$('setOv').classList.add('hide');});
 $('stClose').onclick=()=>{SFX.ui();$('statsOv').classList.add('hide');};
 $('howBtn').onclick=()=>{SFX.ui();$('howOv').classList.remove('hide');};
 $('howClose').onclick=()=>{SFX.ui();$('howOv').classList.add('hide');};
@@ -2157,7 +2228,7 @@ window.__duel=(a,b,size='M',sym='sym',seed=1,maxT=1200)=>{
   const r={w,time:Math.round(G.time/TEMPO)};G=save;return r;
 };
 window.__DIFF=DIFF;
-window.__dbg={get G(){return G;},set G(v){G=v;},cam,step,scr:id=>[SX(G.nodes[id]),SY(G.nodes[id])],newGame,genMap,netValue,mulberry32,render,SFX};
+window.__dbg={get G(){return G;},set G(v){G=v;},cam,step,scr:id=>[SX(G.nodes[id]),SY(G.nodes[id])],newGame,genMap,netValue,mulberry32,render,SFX,MUS};
 }
 </script>
 </body>
